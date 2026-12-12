@@ -38,6 +38,8 @@ class TelegramPairingRepository:
         "tasks:manage",
         "memory:search",
         "memory:write",
+        "agents:read",
+        "agents:run",
         "context:assemble",
         "video:read",
         "video:write",
