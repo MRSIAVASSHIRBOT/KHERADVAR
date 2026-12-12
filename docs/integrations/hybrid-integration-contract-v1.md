@@ -1,7 +1,7 @@
 # Hybrid Integration Contract v1
 
 **Contract ID:** `mr-siavash-hybrid-integration`  
-**Version:** `1.2.0`  
+**Version:** `1.3.0`  
 **Canonical manifest:** [`contracts/hybrid/v1/manifest.json`](../../contracts/hybrid/v1/manifest.json)  
 **Status:** Approved baseline; describes implemented interfaces only.
 
