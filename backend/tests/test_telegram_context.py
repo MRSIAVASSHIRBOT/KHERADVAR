@@ -129,7 +129,7 @@ def test_context_scope_is_accepted_by_pairing_and_owner_scope_updates():
     assert "context:assemble" in all_scopes
     assert "models:read" in all_scopes
     assert "video:write" in all_scopes
-    assert len(all_scopes) == 16
+    assert len(all_scopes) == len(telegram_routes.TelegramScope.__args__)
 
     pairing = telegram_routes.PairingChallengeRequest(
         telegram_user_id=123456,
