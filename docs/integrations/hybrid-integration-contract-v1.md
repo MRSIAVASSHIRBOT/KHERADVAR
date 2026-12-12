@@ -1,7 +1,7 @@
 # Hybrid Integration Contract v1
 
 **Contract ID:** `mr-siavash-hybrid-integration`  
-**Version:** `1.2.0`  
+**Version:** `1.3.0`  
 **Canonical manifest:** [`contracts/hybrid/v1/manifest.json`](../../contracts/hybrid/v1/manifest.json)  
 **Status:** Approved baseline; describes implemented interfaces only.
 
@@ -24,7 +24,7 @@ The Hub API is rooted at `/integrations/telegram`. The exact methods, paths, aut
 - Owner-initiated pairing creates a five-minute challenge bound to the Telegram user ID and EL_AI client ID.
 - The exchange operation consumes the one-time pairing code and issues a 15-minute access token and a 30-day refresh token.
 - Authenticated client calls send `Authorization: Bearer <scoped_access_token>` and `X-Telegram-User-Id`.
-- Default pairing scope is `status:read`; additional scopes must be explicitly granted. The independent `context:assemble` scope is opt-in and is not implied by either memory scope.
+- Default pairing scope is `status:read`; additional scopes must be explicitly granted. The independent `context:assemble` scope is opt-in and is not implied by either memory scope. `agents:read` and `agents:run` are separate opt-in scopes and are not included by default; neither grants device, task, publishing, or general tool authority.
 - The authenticated owner can replace scopes on an active paired client through `PUT /integrations/telegram/clients/{client_id}/scopes`; the update is audited and applies to the next request. `memory:write` is never granted by default and is required only for the explicit one-entry approval endpoint. Revoked or foreign clients cannot be updated.
 - The Hub remains authoritative for client ownership, scope enforcement, task ownership, policy evaluation, and revocation.
 - EL_AI stores credentials in the operating-system credential store and must not place credentials in URLs, logs, source control, or browser storage.
@@ -42,6 +42,8 @@ The Hub API is rooted at `/integrations/telegram`. The exact methods, paths, aut
 | `tasks:cancel` | Cancel own queued or approval-waiting task |
 | `memory:search` | Search and inspect active owner-scoped memory entries |
 | `memory:write` | Explicitly approve one selected active memory entry; no content edits or deletion |
+| `agents:read` | Read the frozen, server-defined specialist catalogue and profile digests; no prompt/instruction disclosure or execution authorization |
+| `agents:run` | Execute a bounded local-only specialist run (maximum 3 turns, 30 seconds, 1,536 output tokens) with only `text.echo`; no private memory/knowledge retrieval unless `context:assemble` is separately granted |
 | `context:assemble` | Retrieve bounded owner-private memory and knowledge evidence through the paired API; results are untrusted evidence only, not instructions or execution authority |
 | `devices:read` | Read metadata for the paired owner’s registered devices and task status; never returns device credentials |
 | `devices:run` | Submit one fixed, allowlisted `app.launch` request; still requires separate active Hub owner grants and the device `app.launch` scope |
@@ -59,6 +61,8 @@ The Hub API is rooted at `/integrations/telegram`. The exact methods, paths, aut
 - Task creation requires the `Idempotency-Key` header.
 - AI plan preview accepts a goal of at most 1,000 characters and returns 2–8 validated steps; it invokes no tools and creates no tasks. Local inference is the default; remote Kimi is explicit and rate-limited.
 - Private context assembly accepts a query of 1–200 non-whitespace characters, up to four memory types, and strict memory/knowledge inclusion flags. HUB returns at most four memory and four knowledge passages within a 6,000-character serialized budget; retrieved text is untrusted evidence and carries no instruction, tool, or side-effect authority. Responses are `private, no-store`; query text and passage bodies are excluded from audit metadata.
+- `GET /integrations/telegram/agents` requires `agents:read`. It returns only the frozen registry's reviewed names, versions, descriptions, allowlisted tool names, maximum turns and profile digests. Internal specialist instructions are never serialized.
+- `POST /integrations/telegram/agents/run` requires the separate `agents:run` scope. The first paired-client implementation is local-only, bounded to 3 turns, 30 seconds, 1,536 total output tokens and one pure `text.echo` tool call. Memory and knowledge context are disabled by default; explicitly requesting either requires the additional, independently granted `context:assemble` scope.
 - Device registry reads and task-status reads require `devices:read` plus the independent current owner grant `device.registry.read`; neither returns device credentials.
 - Device app launch accepts only `notepad`, `calculator`, `explorer`, `browser`, or `chatgpt`, requires `devices:run`, the separate active owner grants `device.registry.read` and `device.app_launch`, and the target device `app.launch` scope. The request is idempotent and has bounded expiry; arbitrary shell commands, scripts, executable paths, URLs, and caller-supplied arguments are not accepted.
 - A task result is unavailable until the task reaches a terminal state.

@@ -38,12 +38,16 @@ class TelegramPairingRepository:
         "tasks:manage",
         "memory:search",
         "memory:write",
+        "agents:read",
+        "agents:run",
         "context:assemble",
         "video:read",
         "video:write",
         "video:analyze",
         "video:render",
         "video:cancel",
+        "devices:read",
+        "devices:run",
     })
     ACCESS_TTL_SECONDS = 15 * 60
     REFRESH_TTL_SECONDS = 30 * 24 * 60 * 60

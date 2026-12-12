@@ -317,6 +317,8 @@
     { value: "tasks:manage", label: "تکمیل یا لغو فهرست کارهای شخصی" },
     { value: "memory:search", label: "جست‌وجو و مشاهدهٔ حافظهٔ خصوصی" },
     { value: "memory:write", label: "تأیید صریح یک یادداشت حافظه" },
+    { value: "agents:read", label: "مشاهدهٔ فهرست متخصصان Agent (بدون اجرا)" },
+    { value: "agents:run", label: "اجرای محدود Agent محلی (فقط ابزار text.echo)" },
     { value: "context:assemble", label: "گردآوری شواهد حافظه و دانش خصوصی" },
     { value: "video:read", label: "مشاهدهٔ Providerها، Draftها، تاریخچه و وضعیت ویدئو" },
     { value: "video:write", label: "واردکردن MP4 و اتصال به Draft ویدئویی تلگرام" },

@@ -1,6 +1,6 @@
 {
   "contract_id": "mr-siavash-hybrid-integration",
-  "contract_version": "1.2.0",
+  "contract_version": "1.3.0",
   "status": "proposed",
   "owners": {
     "hub": "private-state-policy-and-agent-control-plane",
@@ -14,6 +14,8 @@
       "telegram_user_id": "X-Telegram-User-Id"
     },
     "scopes": [
+      "agents:read",
+      "agents:run",
       "context:assemble",
       "devices:read",
       "devices:run",
@@ -408,6 +410,20 @@
       },
       {
         "method": "GET",
+        "path": "/integrations/telegram/agents",
+        "auth_mode": "paired_bearer",
+        "required_scope": "agents:read",
+        "purpose": "Return the frozen, server-defined specialist catalogue without exposing internal instructions or authorizing execution."
+      },
+      {
+        "method": "POST",
+        "path": "/integrations/telegram/agents/run",
+        "auth_mode": "paired_bearer",
+        "required_scope": "agents:run",
+        "purpose": "Run a bounded local-only specialist workflow with at most three turns, one pure text.echo tool call and no external side effects; private context additionally requires context:assemble."
+      },
+      {
+        "method": "GET",
         "path": "/integrations/telegram/devices",
         "auth_mode": "paired_bearer",
         "required_scope": "devices:read",
@@ -418,7 +434,7 @@
         "path": "/integrations/telegram/devices/{device_id}/app-launch",
         "auth_mode": "paired_bearer",
         "required_scope": "devices:run",
-        "purpose": "Queue one fixed application alias for the paired owner's active device only when separate current owner grants and the device app.launch scope are present; uses idempotency and does not accept commands, executable paths, scripts, URLs, or arbitrary arguments."
+        "purpose": "Queue one fixed application alias for the paired owner's active device only when current owner grants device.registry.read and device.app_launch plus the device app.launch scope are present; uses idempotency and does not accept commands, executable paths, scripts, URLs, or arbitrary arguments."
       },
       {
         "method": "GET",
