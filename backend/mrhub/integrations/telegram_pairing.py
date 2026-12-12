@@ -46,6 +46,8 @@ class TelegramPairingRepository:
         "video:analyze",
         "video:render",
         "video:cancel",
+        "devices:read",
+        "devices:run",
     })
     ACCESS_TTL_SECONDS = 15 * 60
     REFRESH_TTL_SECONDS = 30 * 24 * 60 * 60
