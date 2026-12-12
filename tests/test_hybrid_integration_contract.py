@@ -77,9 +77,13 @@ def test_telegram_scopes_and_default_scope_match_implementation():
 
     contract = _contract()
     declared_scopes = set(contract["hub_telegram"]["scopes"])
+    from mrhub.integrations.telegram_pairing import TelegramPairingRepository
+
     implemented_scopes = set(TelegramScope.__args__)
+    pairing_scopes = set(TelegramPairingRepository.ALLOWED_SCOPES)
 
     assert declared_scopes == implemented_scopes
+    assert pairing_scopes == implemented_scopes
     assert contract["hub_telegram"]["default_scopes"] == sorted(DEFAULT_SCOPES)
 
 
