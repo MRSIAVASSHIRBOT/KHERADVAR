@@ -225,7 +225,7 @@ class DeviceTaskRepository:
             if scheduled is None:
                 scheduled = transaction_now
             device = connection.execute(
-                """SELECT owner_user_id,status,scopes_json
+                """SELECT owner_user_id,platform,status,scopes_json
                    FROM personal_devices WHERE device_id=?""",
                 (device_id,),
             ).fetchone()
@@ -233,6 +233,20 @@ class DeviceTaskRepository:
                 raise DeviceTaskNotFound("Active owner device not found")
             if device["status"] != "active":
                 raise DeviceTaskNotFound("Active owner device not found")
+
+            # Validate the target platform before persisting a task. Consumer-side
+            # denial remains mandatory, but unsupported aliases should not enter
+            # an Android queue and fail only after being claimed.
+            if action == "app.launch":
+                platform_aliases = {
+                    "windows": frozenset({"notepad", "calculator", "explorer", "browser", "chatgpt"}),
+                    "android": frozenset({"browser", "chatgpt"}),
+                }
+                if app not in platform_aliases.get(device["platform"], frozenset()):
+                    raise DeviceTaskError("Application alias is not supported on this device platform")
+            elif action == "screen.capture" and device["platform"] != "windows":
+                raise DeviceTaskError("Screen capture is not supported on this device platform")
+
             if required_scope not in json.loads(device["scopes_json"]):
                 raise DeviceTaskPermissionError("Device lacks the required action scope")
 
