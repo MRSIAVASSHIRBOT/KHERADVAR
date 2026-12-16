@@ -166,3 +166,15 @@ Before enabling Android `app.launch` for routine use, add a platform-aware serve
 - Device-advertised capabilities remain descriptive and never substitute for owner-granted scopes.
 
 This is a source-level compatibility finding, not a live-device test. The Android consumer's local rejection remains the current fail-closed protection.
+
+
+### 9.3 Cloudflare production readback — 2026-12-16
+
+A separate read-only Cloudflare API inspection was performed after reviewing the workflow:
+- The live Worker `mr-siavash-el-ir-bot` reports a production deployment with one version at **100% traffic**. Active deployment ID: `3cd60ef0-be01-4170-a520-99c2476c6571`; active version: `946abaf5-aaab-43e7-bf61-4255d2120d02`.
+- The version metadata explicitly identifies source commit `a489bcdecebf00626e406096ebf7d1e54ac83f53` and the EL_AI repository URL. This closes the earlier uncertainty about the deployed Worker source for this specific EL_AI release.
+- The deployed version exposes the expected `DB` and `NATIVE_DB` D1 bindings. Read-only schema inspection confirmed `bridge_runtime_status` and `bridge_hub_status` in the queue DB, and `native_channel_post_drafts` plus the expected Business/Interaction tables in NATIVE_DB.
+- The `native_channel_post_drafts` schema includes owner-only scope, encrypted payload storage, bounded lifecycle states (`pending`, `sending`, `sent`, `cancelled`, `delivery_unknown`), expiry and publication timestamps. No draft rows, message contents, credentials or other application records were queried.
+- This readback confirms current Cloudflare control-plane deployment identity and selected schema presence. It does not confirm webhook delivery, bot pairing, channel permissions, post approval or a real Fraso message. Those remain owner-controlled end-to-end acceptance steps.
+
+The inspection was read-only: no Worker settings, deployment, D1 data, secrets, webhook, DNS or channel state was changed.
