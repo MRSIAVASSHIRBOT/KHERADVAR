@@ -31,18 +31,24 @@ def _owner_client(tmp_path, monkeypatch):
     return client, database_path
 
 
-def _paired_device(client, *, scopes=None):
+def _paired_device(client, *, scopes=None, platform="windows"):
     device_id = str(uuid4())
-    requested_scopes = scopes or [
-        "device.heartbeat",
-        "app.launch",
-        "screen.capture",
-    ]
+    default_scopes = (
+        ["device.heartbeat", "app.launch"]
+        if platform == "android"
+        else ["device.heartbeat", "app.launch", "screen.capture"]
+    )
+    requested_scopes = scopes or default_scopes
+    capabilities = (
+        ["device.heartbeat", "app.launch"]
+        if platform == "android"
+        else ["device.heartbeat", "app.launch", "screen.capture"]
+    )
     challenge = client.post("/devices/pairing-challenges", json={
         "device_id": device_id,
-        "platform": "windows",
-        "label": "Windows companion",
-        "advertised_capabilities": ["device.heartbeat", "app.launch", "screen.capture"],
+        "platform": platform,
+        "label": f"{platform.title()} companion",
+        "advertised_capabilities": capabilities,
         "scopes": requested_scopes,
     })
     assert challenge.status_code == 201
@@ -139,6 +145,35 @@ def test_owner_can_submit_scheduled_task_and_device_claims_it_once(tmp_path, mon
     assert envelope["task"]["attempt_count"] == 1
     assert len(envelope["lease_token"]) >= 40
     assert client.post("/devices/tasks/claim", headers=device_headers).json()["task"] is None
+    get_settings.cache_clear()
+
+
+def test_android_task_aliases_are_rejected_before_persistence(tmp_path, monkeypatch):
+    client, database_path = _owner_client(tmp_path, monkeypatch)
+    device_id, _ = _paired_device(client, platform="android")
+
+    browser = _submit(client, device_id, app="browser", key="android-browser-0001")
+    chatgpt = _submit(client, device_id, app="chatgpt", key="android-chatgpt-0001")
+    notepad = _submit(client, device_id, app="notepad", key="android-notepad-0001")
+    screenshot = _submit(
+        client,
+        device_id,
+        action="screen.capture",
+        app=None,
+        key="android-screen-capture-001",
+        confirm_sensitive_action=True,
+    )
+
+    assert browser.status_code == 201
+    assert chatgpt.status_code == 201
+    assert notepad.status_code == 422
+    assert screenshot.status_code == 422
+    with sqlite3.connect(database_path) as db:
+        rows = db.execute(
+            "SELECT action,parameters_json FROM personal_device_tasks ORDER BY created_at"
+        ).fetchall()
+    assert len(rows) == 2
+    assert {row[1] for row in rows} == {'{"app":"browser"}', '{"app":"chatgpt"}'}
     get_settings.cache_clear()
 
 
