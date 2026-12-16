@@ -127,3 +127,29 @@ The separate [Cloudflare live readback](https://github.com/MRSIAVASSHIRBOT/MR_SI
 - The readback was read-only; no Worker upload, traffic change, observability setting change, D1 migration, DNS change, secret/Access mutation or deployment was performed.
 
 The readback improves operational evidence, but A0 remains **EVIDENCE / ACCEPTANCE PENDING**. Keep these gates under WO-GOV-015; do not infer live state from CI or merge status.
+
+
+## 9. Four-product source and Actions checkpoint — 2026-12-16
+
+This is a dated source/CI refresh, not a live-service or physical-device acceptance report. Repository default-branch identities were read from GitHub on 2026-12-16:
+
+| Product | Audited `main` SHA | Push Actions observed for that exact SHA |
+|---|---|---|
+| HUB | `9f6db1834859271155cf3dda448ec9a8d6ee6209` | 7/7 completed successfully: Backend CI, CI, Workflow Security Audit, Defensive Python Scan, OpenSSF Scorecard, Video Render Integration, Windows Launcher Validation |
+| EL_AGENT | `e23e2b4ed815caa5268928787737dcb3477dcf2d` | 3/3 completed successfully: CI, Workflow Security Audit, OpenSSF Scorecard |
+| EL_AI | `a489bcdecebf00626e406096ebf7d1e54ac83f53` | 5/5 completed successfully: CI, Workflow Security Audit, Telegram Edge Worker Tests, OpenSSF Scorecard, Deploy Cloudflare Telegram Edge |
+| MR_SIAVASH_AI | `a30b464181313a1ce127b8cb50a5e40d6cc09481` | 6/6 completed successfully: Gateway CI, Cloudflare Gateway Preview Runtime Smoke, Workflow Security Audit, OpenSSF Scorecard, Cloudflare Gateway Runtime Smoke, Quality checks and GitHub Pages deployment |
+
+The EL_AI default-branch commit adds owner-approved publishing to the Fraso Telegram channel, including encrypted drafts, permission checks, expiring drafts, idempotent delivery states, a D1 migration and tests. Its exact-main Actions include a successful workflow named **Deploy Cloudflare Telegram Edge**. This workflow result is recorded as CI evidence only; it is not evidence that the owner has paired the bot, approved a post, or verified a real channel delivery. Confirm the deployment target and live behavior separately before treating the publishing path as operationally accepted.
+
+The Website Actions include successful runtime-smoke and Pages-deployment workflows, but the prior A0 readback gaps remain: active Worker deployment metadata did not identify a source commit, Preview query-string redaction was disabled in that readback, and remote D1 migration ledgers were not inspected. A green workflow does not close those evidence gaps.
+
+### 9.1 Updated cross-product interpretation
+
+- HUB and EL_AGENT source/CI identities are current through the commits listed above. Device pairing, owner scope grants, revocation, lease expiry, outcome reconciliation and physical-device behavior remain unaccepted until the owner performs the controlled staging/device exercise.
+- EL_AI's new Fraso publishing source and workflow are present on its audited `main`; no live bot/channel delivery is claimed by this checkpoint.
+- MR_SIAVASH_AI remains a public Website/Gateway product. No private HUB relay or device-control authority is introduced by this checkpoint.
+- No cross-product shared database, credential sharing, or direct EL_AI-to-device / Website-to-device authority is authorized.
+- This checkpoint performed GitHub read operations and a documentation-branch update only. It did not pair devices, send Telegram messages, approve/publish content, alter secrets, migrate a live database, change DNS, provision paid resources, or deploy a Worker.
+
+The next acceptance sequence is: (1) verify the EL_AI Worker target and Fraso bot/channel permissions; (2) owner-approved test-bot pairing and one controlled draft-to-delivery test; (3) HUB Staging device pairing with heartbeat-only defaults; (4) separately grant and test only the required Windows/Android scopes; (5) verify revocation, expiry and unknown-outcome behavior; (6) capture independent evidence and update this matrix again. Keep each product's authority boundary intact.
