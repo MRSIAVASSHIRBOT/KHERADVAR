@@ -153,3 +153,16 @@ The Website Actions include successful runtime-smoke and Pages-deployment workfl
 - This checkpoint performed GitHub read operations and a documentation-branch update only. It did not pair devices, send Telegram messages, approve/publish content, alter secrets, migrate a live database, change DNS, provision paid resources, or deploy a Worker.
 
 The next acceptance sequence is: (1) verify the EL_AI Worker target and Fraso bot/channel permissions; (2) owner-approved test-bot pairing and one controlled draft-to-delivery test; (3) HUB Staging device pairing with heartbeat-only defaults; (4) separately grant and test only the required Windows/Android scopes; (5) verify revocation, expiry and unknown-outcome behavior; (6) capture independent evidence and update this matrix again. Keep each product's authority boundary intact.
+
+
+### 9.2 Contract gap found during source cross-check
+
+The current Hub task-create schema accepts the common application aliases `notepad`, `calculator`, `explorer`, `browser` and `chatgpt` for `app.launch`. The Android consumer intentionally supports only `chatgpt` and `browser`. The Android policy fails closed for the other aliases, so this is not an authorization bypass; however, the Hub can queue an Android task that the consumer cannot execute, producing an avoidable failed outcome instead of rejecting the request at creation.
+
+Before enabling Android `app.launch` for routine use, add a platform-aware server-side validation (or an explicit versioned capability negotiation) and regression tests proving:
+- Windows accepts only its documented alias set.
+- Android accepts only `chatgpt` and `browser`.
+- Unsupported platform/action combinations are rejected before task persistence.
+- Device-advertised capabilities remain descriptive and never substitute for owner-granted scopes.
+
+This is a source-level compatibility finding, not a live-device test. The Android consumer's local rejection remains the current fail-closed protection.
