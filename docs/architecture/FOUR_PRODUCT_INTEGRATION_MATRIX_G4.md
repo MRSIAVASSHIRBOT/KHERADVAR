@@ -127,3 +127,61 @@ The separate [Cloudflare live readback](https://github.com/MRSIAVASSHIRBOT/MR_SI
 - The readback was read-only; no Worker upload, traffic change, observability setting change, D1 migration, DNS change, secret/Access mutation or deployment was performed.
 
 The readback improves operational evidence, but A0 remains **EVIDENCE / ACCEPTANCE PENDING**. Keep these gates under WO-GOV-015; do not infer live state from CI or merge status.
+
+
+## 9. Four-product source and Actions checkpoint — 2026-12-16
+
+This is a dated source/CI refresh, not a live-service or physical-device acceptance report. Repository default-branch identities were read from GitHub on 2026-12-16:
+
+| Product | Audited `main` SHA | Push Actions observed for that exact SHA |
+|---|---|---|
+| HUB | `9f6db1834859271155cf3dda448ec9a8d6ee6209` | 7/7 completed successfully: Backend CI, CI, Workflow Security Audit, Defensive Python Scan, OpenSSF Scorecard, Video Render Integration, Windows Launcher Validation |
+| EL_AGENT | `e23e2b4ed815caa5268928787737dcb3477dcf2d` | 3/3 completed successfully: CI, Workflow Security Audit, OpenSSF Scorecard |
+| EL_AI | `a489bcdecebf00626e406096ebf7d1e54ac83f53` | 5/5 completed successfully: CI, Workflow Security Audit, Telegram Edge Worker Tests, OpenSSF Scorecard, Deploy Cloudflare Telegram Edge |
+| MR_SIAVASH_AI | `a30b464181313a1ce127b8cb50a5e40d6cc09481` | 6/6 completed successfully: Gateway CI, Cloudflare Gateway Preview Runtime Smoke, Workflow Security Audit, OpenSSF Scorecard, Cloudflare Gateway Runtime Smoke, Quality checks and GitHub Pages deployment |
+
+The EL_AI default-branch commit adds owner-approved publishing to the Fraso Telegram channel, including encrypted drafts, permission checks, expiring drafts, idempotent delivery states, a D1 migration and tests. Its exact-main **Deploy Cloudflare Telegram Edge** workflow completed successfully. Inspection of the workflow and deployment script confirms that this was a production deployment path (GitHub environment `production`, Worker `mr-siavash-el-ir-bot`), not merely a test job. The successful deploy job ran the production D1 preflight, applied and verified queue-DB migrations `0006_bridge_runtime_status.sql` and `0007_bridge_hub_status.sql`, applied and verified Native-DB migrations `0010_telegram_business.sql`, `0011_business_ai_autonomy.sql`, `0012_interaction_suite.sql` and `0013_native_channel_post_drafts.sql`, captured a pre-migration Native-DB time-travel bookmark, uploaded/promoted the Worker version to 100% traffic, and passed post-deploy binding, compatibility-date, observability, Cron, `/health` and `/ready` checks. This confirms deployment and those migration steps for the workflow run; it does **not** confirm owner pairing, a successful Telegram post approval/delivery, or the user's end-to-end acceptance.
+
+The Website Actions include successful runtime-smoke and Pages-deployment workflows, but the prior A0 readback gaps remain: active Worker deployment metadata did not identify a source commit, Preview query-string redaction was disabled in that readback, and remote D1 migration ledgers were not inspected. A green workflow does not close those evidence gaps.
+
+### 9.1 Updated cross-product interpretation
+
+- HUB and EL_AGENT source/CI identities are current through the commits listed above. Device pairing, owner scope grants, revocation, lease expiry, outcome reconciliation and physical-device behavior remain unaccepted until the owner performs the controlled staging/device exercise.
+- EL_AI's new Fraso publishing source and workflow are present on its audited `main`; no live bot/channel delivery is claimed by this checkpoint.
+- MR_SIAVASH_AI remains a public Website/Gateway product. No private HUB relay or device-control authority is introduced by this checkpoint.
+- No cross-product shared database, credential sharing, or direct EL_AI-to-device / Website-to-device authority is authorized.
+- The documentation checkpoint itself performed GitHub read operations and a documentation-branch update only. Separately, the already-completed EL_AI main-branch workflow described above did deploy its production Worker and apply the listed D1 migrations. This checkpoint did not initiate that deployment, pair devices, send Telegram messages, approve/publish content, alter secrets, change DNS, or provision paid resources.
+
+The next acceptance sequence is: (1) verify the EL_AI Worker target and Fraso bot/channel permissions; (2) owner-approved test-bot pairing and one controlled draft-to-delivery test; (3) HUB Staging device pairing with heartbeat-only defaults; (4) separately grant and test only the required Windows/Android scopes; (5) verify revocation, expiry and unknown-outcome behavior; (6) capture independent evidence and update this matrix again. Keep each product's authority boundary intact.
+
+
+### 9.2 Android task alias compatibility — resolved in source
+
+The platform mismatch identified in the original checkpoint was resolved by [HUB PR #741](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/741), merged on 2026-12-16 as 0009c9d0496ce989755423dbac91a20c59eb7275. The Hub task-create path now validates the device platform before persistence: Windows accepts its documented app.launch aliases, Android accepts only browser and chatgpt, and screen.capture is Windows-only. Regression tests verify the Android allowlist and that unsupported tasks are not persisted.
+
+This closes the source-level contract gap. It does not constitute live Android pairing, physical-device execution, or staging acceptance; those remain owner-controlled gates.
+
+
+### 9.3 Cloudflare production readback — 2026-12-16
+
+A separate read-only Cloudflare API inspection was performed after reviewing the workflow:
+- The live Worker `mr-siavash-el-ir-bot` reports a production deployment with one version at **100% traffic**. Active deployment ID: `3cd60ef0-be01-4170-a520-99c2476c6571`; active version: `946abaf5-aaab-43e7-bf61-4255d2120d02`.
+- The version metadata explicitly identifies source commit `a489bcdecebf00626e406096ebf7d1e54ac83f53` and the EL_AI repository URL. This closes the earlier uncertainty about the deployed Worker source for this specific EL_AI release.
+- The deployed version exposes the expected `DB` and `NATIVE_DB` D1 bindings. Read-only schema inspection confirmed `bridge_runtime_status` and `bridge_hub_status` in the queue DB, and `native_channel_post_drafts` plus the expected Business/Interaction tables in NATIVE_DB.
+- The `native_channel_post_drafts` schema includes owner-only scope, encrypted payload storage, bounded lifecycle states (`pending`, `sending`, `sent`, `cancelled`, `delivery_unknown`), expiry and publication timestamps. No draft rows, message contents, credentials or other application records were queried.
+- This readback confirms current Cloudflare control-plane deployment identity and selected schema presence. It does not confirm webhook delivery, bot pairing, channel permissions, post approval or a real Fraso message. Those remain owner-controlled end-to-end acceptance steps.
+
+The inspection was read-only: no Worker settings, deployment, D1 data, secrets, webhook, DNS or channel state was changed.
+
+### 9.4 Follow-up source and CI checkpoint — 2026-12-16
+
+After the original section 9 snapshot, two additional changes were merged:
+
+- HUB [PR #741](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/741), merge commit 0009c9d0496ce989755423dbac91a20c59eb7275, enforces platform-specific device task allowlists. Its exact-head CI, Backend CI, Workflow Security Audit, Defensive Python Scan, Windows Launcher Validation and Video Render Integration checks all completed successfully.
+- EL_AGENT [PR #64](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/pull/64), merge commit fd528c86f9ec07ed2f18a275da36df2c5c16a8f7, extends the Python CI matrix through 3.14 on Windows and Linux and adds a Windows install-bundle workflow. Exact-head tests for Python 3.11–3.14 on both operating systems, workflow security audit and Windows package build all completed successfully.
+
+The EL_AGENT Windows artifact was built and downloaded. Its ZIP integrity check passed; it contains the source archive and a Python wheel. The Android debug artifact was also downloaded and its ZIP integrity check passed; it contains android-debug.apk. These are build artifacts, not signed production releases or proof of installation on the owner's laptop/device. The Windows bundle requires Python 3.11+ and installs runtime dependencies; it is not a standalone self-contained EXE.
+
+Current default-branch identities at this addendum are HUB 0009c9d0496ce989755423dbac91a20c59eb7275 and EL_AGENT fd528c86f9ec07ed2f18a275da36df2c5c16a8f7. Post-merge mainline Actions should be read separately; the exact-head PR checks above are not represented as physical-device or end-to-end acceptance.
+
+No live Hub device pairing, owner scope grant, physical task execution, Telegram channel post, or Website private relay acceptance is claimed by this addendum.
