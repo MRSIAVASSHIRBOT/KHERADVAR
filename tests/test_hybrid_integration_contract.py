@@ -414,6 +414,9 @@ def test_hybrid_contract_document_matches_manifest_version_and_model_scope():
     contract = _contract()
 
     assert f"**Version:** `{contract['contract_version']}`" in document
+    assert f"**Status:** {contract['status'].capitalize()};" in document
+    assert "live pairing and end-to-end acceptance remain pending." in document
+    assert "approved v1 baseline" not in document.lower()
     assert "| `models:read` |" in document
     assert "GET `/integrations/telegram/models`" in document
     assert "| `agents:read` |" in document
