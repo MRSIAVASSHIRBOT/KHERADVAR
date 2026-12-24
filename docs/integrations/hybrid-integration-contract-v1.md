@@ -3,7 +3,7 @@
 **Contract ID:** `mr-siavash-hybrid-integration`  
 **Version:** `1.3.0`  
 **Canonical manifest:** [`contracts/hybrid/v1/manifest.json`](../../contracts/hybrid/v1/manifest.json)  
-**Status:** Approved baseline; describes implemented interfaces only.
+**Status:** Proposed; source interfaces and contract regression checks are implemented; live pairing and end-to-end acceptance remain pending.
 
 ## 1. Service ownership
 
@@ -104,11 +104,11 @@ The public website Gateway remains a separate public-only path. Its outbound req
 - Additive fields or endpoints may be added within v1 only if existing semantics remain unchanged.
 - Changes to authentication, ownership, scope meaning, token lifetimes, or existing request/response semantics are breaking and require a new major contract version.
 - The manifest is the machine-readable source of truth; this document explains the security and operational intent.
-- Consumer repositories should pin their compatibility tests to the published v1 manifest; this approved v1 baseline is now merged to the Hub default branch.
+- Consumer repositories should pin their compatibility tests to the v1 manifest. The canonical lifecycle remains `proposed` until coordinated cross-project acceptance is recorded; presence on HUB `main` and passing source-level CI do not mean approval or production connectivity.
 
 ## 6. Operational status
 
-This contract does not assert that a Telegram bot is deployed or connected. Pairing code, scoped Hub routes, and the EL_AI Hub client exist in source; live bot activation and production pairing remain separate operational tasks.
+This contract does not assert that a Telegram bot is deployed or connected. Pairing code, scoped Hub routes, and the EL_AI Hub client exist in source; live bot activation and production pairing remain separate operational tasks. The `proposed` lifecycle status is intentional until owner-scoped test-bot pairing, refresh/revocation/scope checks, a representative read and task round-trip, and failure/recovery acceptance are recorded against named HUB and EL_AI revisions.
 
 ## 7. Verification
 
