@@ -14,21 +14,11 @@
 
 ## Post-merge CI — exact current main SHA
 
-At the latest refresh, GitHub reported **11 of 14 check-runs completed successfully, 0 failures, and 3 still in progress**. The checks were read against the exact current `main` SHA above.
+GitHub Actions reports **14 of 14 check-runs completed successfully, 0 failures, and 0 pending** for the exact current `main` SHA above. All seven workflow runs and their 14 jobs have final `success` conclusions.
 
-Completed successful checks include runtime smoke, PowerShell syntax, Windows device/backup regression, Windows wheel smoke on Python 3.11 and 3.12, Linux/Windows FFmpeg integration, startup-cleanup regression, workflow security audit, defensive scan, and supply-chain posture.
+The completed checks cover runtime smoke, PowerShell syntax, Windows device/backup regression, Windows wheel smoke on Python 3.11 and 3.12, Python 3.11 and 3.12 test matrices, Backend CI, Linux/Windows FFmpeg integration, startup-cleanup regression, workflow security audit, defensive scan, and supply-chain posture.
 
-The Windows device/backup regression job completed successfully. Its pytest output reports **85 passed, 1 Starlette deprecation warning**.
-
-The following exact-main checks remain pending; do not describe post-merge CI as fully green until each obtains a final conclusion:
-
-| Check | Workflow run | Job |
-|---|---:|---:|
-| `test (3.11)` | [51679123044](https://github.com/MRSIAVASSHIRBOT/KHERADVAR/actions/runs/51679123044) | 159749926297 |
-| `test (3.12)` | [51679123044](https://github.com/MRSIAVASSHIRBOT/KHERADVAR/actions/runs/51679123044) | 159749926682 |
-| Backend CI `test` | [51679122974](https://github.com/MRSIAVASSHIRBOT/KHERADVAR/actions/runs/51679122974) | 159749925880 |
-
-The three test-suite steps still report `in_progress`; no final result or failure evidence was available at this checkpoint. Backend CI declares a 15-minute job timeout, while the two matrix test jobs do not declare a job-level timeout in `.github/workflows/ci.yml`. Treat prolonged execution as unresolved runner/test status, not as success.
+The Windows device/backup regression job reports **85 passed, 1 Starlette deprecation warning**. Backend CI and the Python 3.11/3.12 test jobs also completed successfully. No failed or cancelled checks remain on this exact `main` SHA.
 
 ## Operational and governance boundaries
 
@@ -39,9 +29,9 @@ The three test-suite steps still report `in_progress`; no final result or failur
 
 ## Next acceptance gate
 
-1. Re-read all 14 check-runs for exact SHA `fc60ae638d160c85119cf51869674276ed705676`.
-2. If all 14 conclude successfully, record the final 14/14 result here. If any conclude failure/cancelled, inspect its exact job log and correct or document the blocker before declaring completion.
-3. Keep Hybrid v1.3 proposed until its separate live acceptance criteria are completed and evidenced.
+1. Exact-main post-merge CI for `fc60ae638d160c85119cf51869674276ed705676` is complete: 14/14 successful, 0 failures, 0 pending.
+2. Keep Hybrid v1.3 proposed until its separate live acceptance criteria are completed and evidenced.
+3. For any later source change, evaluate checks against its exact final commit; do not reuse this historical CI result.
 
 ---
 
