@@ -45,7 +45,7 @@ The three test-suite steps still report `in_progress`; no final result or failur
 
 ---
 
-## Historical snapshot archive — 2026-11-29 (pre-governance merge)
+## Project Status Snapshot — 2026-11-29 (pre-governance merge)
 
 **Canonical portfolio:** four active products governed by [ADR-0051](../docs/architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md) and [G0–G12](../docs/GOVERNANCE_PRODUCT_STRATEGY_G0_G12.md).
 
