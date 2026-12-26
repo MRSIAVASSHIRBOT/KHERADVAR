@@ -57,6 +57,11 @@ def test_project_registry_lists_only_explicit_active_projects(tmp_path, monkeypa
     payload = response.json()
     assert payload["contract_version"] == "1.0"
     assert payload["source"] == "explicit_project_registry"
+    assert payload["projects"][0]["name"] == "KHERADVAR"
+    assert payload["projects"][0]["repository"] == "MRSIAVASSHIRBOT/KHERADVAR"
+    assert [project["name"] for project in payload["projects"]] == [
+        "KHERADVAR", "FARASOO", "DANIK"
+    ]
     assert len(payload["observed_at"]) > 10
     assert [project["project_id"] for project in payload["projects"]] == [
         "mr-siavash-hub-ai",
@@ -88,8 +93,13 @@ def test_project_registry_lists_only_explicit_active_projects(tmp_path, monkeypa
         project["infrastructure_status"] == "not_configured"
         for project in payload["projects"]
     )
-    assert payload["projects"][1]["service_url"] == "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/"
-    assert payload["projects"][2]["repository"] == "MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI"
+    assert payload["projects"][1]["service_url"] == "https://farasoo.cv"
+    assert payload["projects"][2]["repository"] == "MRSIAVASSHIRBOT/DANIK"
+    static_projects = registry.build_project_registry()["projects"]
+    assert [project["name"] for project in static_projects] == [
+        "KHERADVAR", "FARASOO", "SIA", "DANIK"
+    ]
+    assert static_projects[2]["repository"] == "MRSIAVASSHIRBOT/SIA"
     assert payload["projects"][2]["service_url"] is None
     for project in payload["projects"]:
         observations = project["status_observations"]
@@ -246,7 +256,7 @@ def test_agent_context_keeps_companion_project_as_untrusted_dependency_metadata(
     context = registry.get_project_context("mr-siavash-el-agent")
 
     assert context is not None
-    assert context["project"]["repository"] == "MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT"
+    assert context["project"]["repository"] == "MRSIAVASSHIRBOT/SIA"
     assert context["trust_classification"] == "server_configured_metadata_not_live_health"
     assert context["content_is_untrusted_data"] is True
 

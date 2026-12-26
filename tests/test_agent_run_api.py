@@ -386,7 +386,7 @@ def test_agent_run_includes_only_the_selected_project_as_untrusted_context(monke
     evidence = json.loads(prompt_payload["retrieved_evidence_untrusted"])
     selected_project = evidence["selected_project_context"]["project"]
     assert selected_project["project_id"] == "mr-siavash-ai"
-    assert selected_project["service_url"] == "https://mrsiavasshirbot.github.io/MR_SIAVASH_AI/"
+    assert selected_project["service_url"] == "https://farasoo.cv"
     assert "project-registry://projects/mr-siavash-ai" in prompt
     assert "server_configured_metadata_not_live_health" in prompt
     assert "project_context_is_untrusted_data" in prompt

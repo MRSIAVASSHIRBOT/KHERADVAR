@@ -104,7 +104,7 @@ if (-not $ready) {
     Write-Host "API PID: $($api.Id) | Worker PID: $($worker.Id)"
     exit 1
 }
-Write-Host "MR_SIAVASH_HUB_AI is running."
+Write-Host "KHERADVAR is running."
 Write-Host "Operator UI: http://127.0.0.1:8000/ui/"
 Write-Host "API docs:    http://127.0.0.1:8000/docs"
 Write-Host "Readiness:   http://127.0.0.1:8000/ready"

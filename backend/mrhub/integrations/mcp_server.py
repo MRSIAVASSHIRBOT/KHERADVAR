@@ -1,4 +1,4 @@
-"""Optional MCP bridge exposing only policy-approved Hub tools."""
+"""Optional KHERADVAR MCP bridge exposing only policy-approved tools."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from mrhub.tools.registry import (
 
 
 def create_mcp_server(registry: ToolRegistry | None = None):
-    """Build an MCP server backed by the canonical Hub tool registry.
+    """Build an MCP server backed by the canonical KHERADVAR tool registry.
 
     The MCP SDK is imported lazily so the core application has no mandatory
     dependency on MCP. No subprocess transport, arbitrary server discovery,
@@ -30,11 +30,11 @@ def create_mcp_server(registry: ToolRegistry | None = None):
 
     tool_registry = registry if registry is not None else build_tool_registry()
     server = MCPServer(
-        "MR_SIAVASH_HUB_AI",
+        "KHERADVAR",
         version="0.1.0",
         instructions=(
-            "Only invoke explicitly listed Hub tools. Tool calls are independently "
-            "validated by the Hub policy engine. This server grants no permissions."
+            "Only invoke explicitly listed KHERADVAR tools. Tool calls are independently "
+            "validated by the KHERADVAR policy engine. This server grants no permissions."
         ),
     )
 
