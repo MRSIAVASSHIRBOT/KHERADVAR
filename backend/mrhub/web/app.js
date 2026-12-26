@@ -4295,6 +4295,44 @@
       .catch((error) => message("#resource-reply-message", error.message, "error"));
   });
 
+  $("#content-generation-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const lines = (name) => String(form.get(name) || "")
+      .split("\\n")
+      .map((value) => value.trim())
+      .filter(Boolean);
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    button.disabled = true;
+    message("#content-generation-message", "در حال تولید پیش‌نویس با مدل محلی…");
+    try {
+      const result = await api("/content/drafts/generate", {
+        method: "POST",
+        body: {
+          platform: form.get("platform"),
+          content_type: form.get("content_type"),
+          brief: form.get("brief"),
+          language: form.get("language"),
+          audience: form.get("audience"),
+          tone: form.get("tone"),
+          call_to_action: form.get("call_to_action"),
+          constraints: lines("constraints"),
+          source_notes: lines("source_notes"),
+        },
+      });
+      await loadContentDrafts();
+      message(
+        "#content-generation-message",
+        "پیش‌نویس با مدل محلی تولید و ذخیره شد؛ هنوز تأیید یا منتشر نشده است.",
+        "success"
+      );
+    } catch (error) {
+      message("#content-generation-message", error.message, "error");
+    } finally {
+      button.disabled = false;
+    }
+  });
+
   $("#content-draft-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
