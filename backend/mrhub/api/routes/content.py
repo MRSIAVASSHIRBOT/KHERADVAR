@@ -113,9 +113,25 @@ class ContentDraftGenerateRequest(BaseModel):
     max_output_tokens: int = Field(default=1_024, ge=128, le=2_048, strict=True)
     timeout_seconds: float = Field(default=90.0, ge=5.0, le=180.0)
 
-    @field_validator("brief", "language", "audience", "tone", "call_to_action")
+    @field_validator("brief")
     @classmethod
-    def normalize_text_fields(cls, value: str) -> str:
+    def normalize_brief(cls, value: str) -> str:
+        normalized = value.strip()
+        if len(normalized) < 10 or "\\x00" in normalized:
+            raise ValueError("Content brief must contain 10 to 4000 valid characters")
+        return normalized
+
+    @field_validator("language", "tone")
+    @classmethod
+    def normalize_required_text_fields(cls, value: str) -> str:
+        normalized = value.strip()
+        if not normalized or "\\x00" in normalized:
+            raise ValueError("Content generation fields must not be blank or contain NUL characters")
+        return normalized
+
+    @field_validator("audience", "call_to_action")
+    @classmethod
+    def normalize_optional_text_fields(cls, value: str) -> str:
         normalized = value.strip()
         if "\\x00" in normalized:
             raise ValueError("Content generation fields must not contain NUL characters")
@@ -125,8 +141,13 @@ class ContentDraftGenerateRequest(BaseModel):
     @classmethod
     def validate_bounded_items(cls, values: list[str]) -> list[str]:
         normalized = [value.strip() for value in values]
-        if any(not value or len(value) > 1_000 or "\\x00" in value for value in normalized):
-            raise ValueError("Content generation list items must contain 1 to 1000 valid characters")
+        if any(
+            not value or len(value) > 1_000 or "\\x00" in value
+            for value in normalized
+        ):
+            raise ValueError(
+                "Content generation list items must contain 1 to 1000 valid characters"
+            )
         return normalized
 
     @model_validator(mode="after")
