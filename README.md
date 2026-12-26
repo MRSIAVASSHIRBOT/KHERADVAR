@@ -86,7 +86,7 @@ Tool access must remain explicit, least-privileged and auditable. A tool appeari
 ### Content, media and video intelligence
 The authenticated content workflow includes:
 - Owner-scoped text drafts, revisions, approval, scheduling and audit records.
-- Local-only AI text-draft generation from an owner brief for posts, long-form articles/news, captions, scripts and video briefs. Generated output remains unapproved and unpublished until owner review.
+- Local-only AI text-draft generation from an owner brief for posts, long-form articles/news, captions, scripts and video briefs. Generated output remains unapproved and unpublished until owner review, and is explicitly marked as requiring fact-checking with unverified sources.
 - Telegram transport exclusively through DANIK; the current handoff is text-only and remains disabled until production secrets, edge rate limits and live acceptance are complete.
 - Instagram Graph API publishing adapters that still require owner credentials, scopes, public media hosting and a controlled real-account acceptance test.
 - Video analysis, storyboard and timeline planning, plus bounded FFmpeg rendering of owner-provided source footage.
