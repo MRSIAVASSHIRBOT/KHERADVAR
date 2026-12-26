@@ -154,8 +154,10 @@ class ContentDraftGenerateRequest(BaseModel):
 
     @model_validator(mode="after")
     def validate_platform_content_type(self) -> ContentDraftGenerateRequest:
-        if self.content_type == "reel" and self.platform != "instagram":
-            raise ValueError("Reel drafts are supported only for Instagram")
+        if self.content_type == "reel":
+            raise ValueError(
+                "Reel media drafts require an uploaded asset; generate a reel_script instead"
+            )
         return self
 
 
