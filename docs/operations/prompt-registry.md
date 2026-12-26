@@ -38,7 +38,7 @@ The added tests cover frozen/default registration, duplicate and invalid version
 
 ## Remaining H14 scope
 
-- Inventory and migrate remaining prompt templates in specialist delegation, multimodal/video analysis, research, content generation, and any provider-specific adapters where central versioning is beneficial.
+- Inventory and migrate remaining prompt templates in specialist delegation, multimodal/video analysis, research, and provider-specific adapters where central versioning is beneficial.
 - Add owner-scoped prompt evaluation datasets and release-to-release regression metrics.
 - Add lifecycle/retention policy for prompt evaluation artifacts without storing user prompts or sensitive provider payloads.
 - Validate prompt-version compatibility across queued work and persisted plan records during release acceptance.
