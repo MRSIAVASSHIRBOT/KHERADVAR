@@ -85,6 +85,9 @@ def test_local_model_creates_unapproved_owner_scoped_draft(monkeypatch):
     assert body["generation"]["local"] is True
     assert body["generation"]["approved"] is False
     assert body["generation"]["published"] is False
+    assert body["generation"]["fact_check_required"] is True
+    assert body["generation"]["sources_verified"] is False
+    assert body["generation"]["source_notes_count"] == 1
     assert body["generation"]["prompt_template"]["name"] == "content.draft"
     assert body["generation"]["prompt_template"]["version"] == 1
     assert calls == [{
