@@ -1,112 +1,65 @@
-# Social Growth Funnel v1 — Engineering Plan
+# KHERADVAR — Content and social-growth workflow
 
-Status: repository implementation merged into `main` on 2026-11-14; mocked CI is green on `342adddf6a25a1c17495d5235d893fdd97011fd5`. External account acceptance, provider credentials/scopes, and live publishing remain unverified and disabled.
-Implementation PRs: #372 (social growth), #379 (people-needs research), #382 (research source provenance), #383 (tool/gateway security). No active PR remains for this workstream.
-Current schema: research migrations 36–39, social publishing/campaign/reply migrations 40–42, Telegram task timeline migration 43, research source provenance migration 44.
+**Status:** Core drafting, approval, scheduling and media-processing foundations exist. The text-only DANIK publishing adapter is implemented in PR #746 but remains disabled until its dedicated secret and production acceptance gates are complete. External Instagram publishing and all live account metrics remain unverified unless separately evidenced.
 
-## Product outcome
+## Product responsibilities
 
-Build a compliant, low-cost content funnel for MR_SIAVASH_IR_BOT:
-1. Research and validate a useful topic.
-2. Produce an educational short-form video and a substantive companion Telegram lesson.
-3. Review and approve both assets as one campaign.
-4. Publish Instagram Reels and Telegram content through supported APIs.
-5. Measure reach, engagement, Telegram joins/clicks, and content quality.
+- **KHERADVAR:** research, content planning, article/caption/script drafting, owner-scoped media assets, approvals, campaign scheduling, analytics aggregation and orchestration.
+- **DANIK:** the only Telegram transport and publisher. KHERADVAR must never call Telegram Bot API directly or store a Telegram bot token.
+- **FARASOO:** public website and canonical destination for long-form articles and learning resources.
+- **SIA:** local/device execution. It is not a substitute for KHERADVAR's content workflow or DANIK's Telegram transport.
 
-The resource CTA may politely invite the recipient to follow the page and share the post before presenting the educational link. Both actions are optional: the resource link must be delivered in the same reply regardless of whether the recipient follows or shares. Never check, infer, or claim that either action occurred. No follow-gating, share-gating, forced follows, unsolicited bulk DMs, scraping private data, or engagement manipulation. Any future comment-triggered private reply must comply with Meta's current messaging rules, permissions, and rate limits.
+## Supported workflow
 
-## Verified repository baseline (main code commit `342adddf`, documentation refresh in progress 2026-11-15)
+1. Research a topic and record its sources, date, factual claims and confidence.
+2. Draft the long-form article or learning resource for FARASOO.
+3. Prepare companion social copy: caption, headline, call to action, hashtags and a short-form video script/storyboard.
+4. Prepare visual assets from owner-provided media or an explicitly configured provider. A prompt, storyboard or render job is not proof that an AI image/video provider is connected.
+5. Store media as owner-scoped assets. Validate media type, size, processing state and content hash before use.
+6. Create platform drafts and require explicit owner approval. Any edit to an approved draft invalidates its previous approval.
+7. Schedule and dispatch only through configured provider adapters. Preserve provider IDs and the original draft/schedule identity.
+8. Reconcile ambiguous outcomes manually. Never replay a post when delivery may already have occurred.
+9. Measure only metrics actually returned by connected providers; label unavailable metrics as unavailable.
 
-- FastAPI/SQLite owner-scoped content drafts, revision history, deduplication, explicit approval/revocation, and audit events exist.
-- Durable schedules capture approved revision/hash and support cancellation.
-- ContentScheduleDispatcher is integrated with WorkerEngine; worker_service runs a pull loop. Dispatch is fail-closed when provider credentials are missing.
-- Telegram Bot API adapter supports text and approved JPEG/PNG/MP4 assets.
-- Instagram Graph API Reels publishing is implemented alongside the existing image adapter; real-account acceptance remains unverified.
-- Instagram publishing requires a professional account, Graph API credentials, and a publicly reachable signed HTTPS media origin.
-- Provider delivery is not exactly-once. Ambiguous outcomes enter unknown_outcome and must be reconciled before retry.
-- Video generation and the lease-fenced FFmpeg render worker register owner-scoped MP4 assets with the `video_render_cut_v1` profile. A new integration assertion verifies that the actual render-worker asset can be attached to an Instagram Reel draft; campaign creation and dispatch revalidate the same profile.
-- PostZen Default profile has connected Instagram and Telegram accounts. The comment-automation inventory is empty.
-- The in-repository video-generation provider registry is empty by default and currently has no configured provider. Existing local FFmpeg timeline rendering can process source footage, but prompt-to-video generation is not enabled; this remains a separate provider/local-template workstream and must not be described as operational.
-- The scheduled OpenCode development workflow and its provider execution path were removed and merged in PR #436. No credential renewal is required. Delete the now-unused `MR_SIAVASH_HUB_AI` Actions secret from repository settings; this is separate from application CI.
-- Current external account credentials, Meta scopes, public media reachability, and real-account publishing have not been verified by this repository audit.
+## Telegram — DANIK only
 
-## Current implementation status (`main`, inspected 2026-11-15)
+- Telegram delivery is exclusively owned by DANIK.
+- KHERADVAR's text-only queue adapter submits an authenticated request to DANIK and polls the read-only status endpoint.
+- The adapter is disabled by default and requires `MRH_DANIK_PUBLISH_ENABLED`, the approved Worker URL and a dedicated shared secret. DANIK must separately receive the matching `KHERADVAR_PUBLISH_SECRET`.
+- KHERADVAR reports success only when DANIK returns terminal `sent` plus a valid Telegram message ID.
+- A pending, expired, failed, unavailable or ambiguous status is not reported as success. An ambiguous request is quarantined; the adapter never automatically resubmits it.
+- The current handoff accepts text only (maximum 3,800 characters). Image/video handoff is intentionally unavailable until a separate, reviewed media contract exists.
+- No production Worker deployment, secret provisioning, D1 mutation or live Telegram send is part of PR #746.
 
-- Instagram Reels adapter: implemented with bounded polling of the same container; only a confirmed FINISHED container is published.
-- Signed public media: JPEG/PNG/MP4 path and owner-scoped processed-render checks are implemented.
-- Reel draft type: database migration 40 rebuilds the draft/version/schedule tables to allow `reel` while preserving existing records.
-- Cross-platform campaign linkage: migration 41, owner-scoped repository, authenticated API, atomic paired scheduling, paired cancellation, and API tests are implemented.
-- Existing content scheduler and worker are reused; no parallel scheduler was added.
-- Resource-reply configuration: migration 42, owner-scoped persistence, authenticated GET/PUT configuration, POST preview, and operator UI are merged. Preview always includes the resource URL regardless of CTA toggles. These settings are not connected to PostZen and do not activate or send DMs.
-- PostZen Instagram comment automation inventory was empty at the last external review. Hub-side settings are implemented in migration 42, but provider-side trigger creation/dispatch is not integrated; no DM is sent by this configuration.
-- Main-branch CI on `342adddf6a25a1c17495d5235d893fdd97011fd5` passed Backend CI (dependency audit, lint, coverage tests), Python 3.11/3.12 CI, Windows wheel smoke, Windows launcher validation, FFmpeg render integration, defensive scan, workflow security audit, and OpenSSF Scorecard. This verifies repository code, not external account delivery.
-- Live activation remains blocked until the exact keyword, final reply copy, public resource URL, target post/account, and required scopes are reviewed and explicitly approved.
-- A previous Telegram diagnostic exposed a bot-token-bearing URL in stored error details. Rotate the bot token through BotFather and update the connected secret before enabling Telegram publishing. Do not copy tokens into chat or source control.
+## Instagram
 
-## Workstreams
+- An opt-in Instagram Graph API adapter exists for approved image and Reel drafts.
+- It requires a professional account, explicit Graph API version and credentials, plus a publicly reachable signed HTTPS media origin.
+- Reels are published only after the media container reaches the confirmed `FINISHED` state.
+- Repository tests and FFmpeg integration tests do not prove that an external Meta account, scopes, credentials or public media origin are configured.
+- Complete one controlled real-account acceptance test before enabling live schedules. Ambiguous outcomes must be reconciled before any retry.
 
-### A. Reels publishing — repository implementation merged
-- Official Graph API Reels container creation, bounded status polling, and publish flow are implemented; publishing proceeds only after the container reports `FINISHED`.
-- Signed public media supports approved MP4 assets with owner-scoped processed-render checks, content-hash and signature validation, and the existing image path remains intact.
-- Mocked adapter tests and real FFmpeg render integration tests are part of CI.
-- Remaining: verify live Meta app/account permissions, scopes, Graph API version compatibility, public media reachability, and one controlled real-account acceptance test.
+## Image and video production boundary
 
-### B. Campaign orchestration — repository implementation merged
-- Owner-scoped campaign repository and authenticated API link one approved Instagram Reel draft to one approved Telegram lesson.
-- Paired scheduling is inserted atomically with independent idempotency keys; paired cancellation is allowed only while both schedules remain pending.
-- The existing scheduler/worker is reused; no second scheduler or duplicate content repository was added.
-- Cross-provider delivery is not atomic or exactly-once; partial and unknown outcomes require reconciliation.
+- Content planning, article writing, captions, prompts, storyboards, media validation and timeline/render-job management are distinct from generative model inference.
+- The video-generation provider registry is empty by default and has no configured provider in the current repository baseline. Prompt-to-video generation must not be described as operational until a provider is configured and tested.
+- The local FFmpeg renderer can process existing source footage and produce a rendered output. It does not create new source footage or replace a generative video model.
+- Image generation likewise requires a separately configured provider. Drafting an image prompt or creating a media record is not image generation.
+- Use provider adapters rather than training a large image/video model inside KHERADVAR. Provider choice, cost limits, content rights and availability must be explicit.
 
-### C. Comment-to-resource DM
-- Prefer the existing connected PostZen account and supported Comment Automation API; do not build unofficial Instagram automation.
-- Use per-post keyword triggers and one useful resource link or short resource message.
-- The reply may first invite the recipient to follow the page and share the post, using respectful, non-coercive language. The CTA is optional and must not delay or condition delivery.
-- Include the educational resource URL in the same reply after the CTA. Deliver it whether the recipient follows, does not follow, shares, or does not share.
-- Never query follower/share state, use those states in branching logic, or claim that a follow/share was verified. The reply helper intentionally exposes no such inputs.
-- Require an absolute public HTTPS resource URL; reject placeholders, private/local URLs, and non-HTTPS destinations before configuration.
-- Confirm the account has required comment and messaging scopes before activation.
-- Respect one private reply per comment and platform time windows; deduplicate and cap sends.
-- Create inactive/draft configuration first. Activation requires explicit review of the exact keywords, final DM copy, destination URL, account, and scope.
-- User-configurable settings and preview are implemented; provider-specific PostZen trigger creation/dispatch and external acceptance tests remain future work.
+## Automation and compliance boundaries
 
-### D. Telegram education engine
-- Reuse Telegram adapter and bot integration; distinguish the public channel publisher from the private Hub pairing bot.
-- Publish substantive companion lessons, not just a link or teaser.
-- Add campaign/source tracking to links without collecting unnecessary personal data.
-- Keep Telegram daily text cadence within the account's existing quota.
+- No PostZen integration or third-party comment-triggered DM workflow is part of the active publishing path.
+- Resource-reply settings and previews are configuration-only; they do not send comments or private messages.
+- Do not scrape private account data, automate follow/unfollow, gate a resource behind following/sharing, send unsolicited bulk DMs, or fabricate engagement metrics.
+- Use official platform APIs, respect permissions and rate limits, and require explicit approval for new external integrations.
 
-### E. Analytics
-- Capture provider post IDs, campaign IDs, timestamps, format, topic, and approved tracking parameters.
-- Build a weekly report for views/reach, interactions, comments, DM sends/failures, link clicks, and Telegram growth where providers expose them.
-- Clearly label unavailable metrics; never infer private Instagram insights from public data.
+## Analytics and acceptance criteria
 
-## Delivery sequence
-
-1. Integration audit, Reels adapter, signed MP4 media, campaign linkage, and Hub-side reply configuration: merged into `main` and covered by mocked CI.
-2. Re-run and verify CI on the latest documentation commit before considering the documentation refresh complete.
-3. Delete the obsolete provider-only GitHub Actions secret now that PR #436 is merged; do not rotate or recreate it.
-4. Verify Meta/Instagram and Telegram provider credentials, scopes, channel/account identifiers, and public media reachability without exposing secrets.
-5. Review the exact per-post keyword, final reply copy, public resource URL, target account, and provider scopes before any PostZen automation is created.
-6. Perform one controlled real-account campaign only after explicit approval; reconcile provider delivery outcomes.
-7. Build weekly analytics/reporting for metrics the providers actually expose; label unavailable metrics rather than estimating them.
-
-## Acceptance criteria
-
-- Reels are published only from approved owner-owned MP4 assets over verified public HTTPS.
-- Telegram receives a useful companion lesson tied to the same campaign.
-- Draft edits revoke approval and prevent stale scheduled publishing.
-- No duplicate DM is sent for a repeated event; unknown provider outcomes are not blindly retried.
-- A resource reply places the optional Follow/Share CTA before the resource URL.
-- The resource URL is always included without waiting for or checking Follow/Share actions.
-- No follower/share lookup, Follow-gating, Share-gating, forced follow, spam, fabricated claims, or unverified links.
-- Comment automation uses official connected-account capabilities and respects messaging limits.
-- All provider credentials remain outside source control and logs.
-- Unit/integration tests pass; a real-account test is recorded separately from mocked CI.
-
-## Non-goals for v1
-
-- Paid API dependence as a hard requirement.
-- Unofficial Instagram scraping or browser automation.
-- Guaranteed virality or guaranteed follower conversion.
-- Automated follow/unfollow, mass comments, or unsolicited DMs.
-- Publishing unreviewed AI-generated factual claims.
+- Store real provider post IDs, campaign IDs, timestamps and delivery states.
+- Track reach, views, engagement, link clicks and Telegram member changes only where the provider exposes those metrics.
+- Separate repository CI evidence from real-account acceptance evidence.
+- A successful Telegram publication requires DANIK's `sent` state and message ID.
+- A successful Instagram publication requires the Graph API's confirmed post ID.
+- Never claim a video/image was generated merely because a job was queued or a prompt was produced.
+- Never claim production readiness while required secrets, provider scopes, public media hosting or live acceptance remain unverified.
