@@ -342,6 +342,9 @@ def generate_content_draft(
             "prompt_template": prompt.metadata(),
             "approved": False,
             "published": False,
+            "fact_check_required": True,
+            "sources_verified": False,
+            "source_notes_count": len(payload.source_notes),
         },
     }
 
