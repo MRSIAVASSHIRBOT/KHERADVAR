@@ -76,7 +76,7 @@ def build_openmontage_handoff_bundle(
         "integration_mode": "agent_handoff",
         "openmontage_pipeline": pipeline_id,
         "source": {
-            "product": "MR_SIAVASH_HUB_AI",
+            "product": "KHERADVAR",
             "draft_version": int(draft.get("version", 1)),
             "content_hash": str(draft.get("content_hash", "")),
             "status_at_export": str(draft.get("status", "draft")),
