@@ -27,7 +27,7 @@ The dispatcher is integrated into `WorkerEngine` through its optional content-sc
 
 KHERADVAR must never call the Telegram Bot API directly, store a Telegram bot token, or register a direct Telegram publishing adapter. Telegram channel delivery is exclusively owned by DANIK.
 
-KHERADVAR may research, draft, review, schedule, and prepare owner-approved content. The final Telegram handoff must use a versioned, authenticated DANIK publishing contract and preserve the original content identity. The receiving DANIK publisher is responsible for Telegram API interaction and the authoritative delivery receipt.
+KHERADVAR may research, draft, review, schedule, and prepare owner-approved content. The final Telegram handoff must use the authenticated DANIK publishing contract and preserve the original content identity. Contract versioning is a separate follow-up and must be added before the interface is treated as a stable public integration. The receiving DANIK publisher is responsible for Telegram API interaction and the authoritative delivery receipt.
 
 **Current implementation boundary:** a text-only DANIK queue adapter is available but disabled by default. It is registered only when `MRH_DANIK_PUBLISH_ENABLED`, the approved Worker base URL, and the dedicated shared secret are configured. Until then Telegram schedules fail closed with `provider_not_configured`. The adapter polls DANIK's status endpoint and returns success only for `sent` plus a Telegram message ID. It never retries a publication after an ambiguous outcome.
 
