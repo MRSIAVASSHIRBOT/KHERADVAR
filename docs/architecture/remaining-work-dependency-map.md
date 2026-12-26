@@ -34,13 +34,15 @@ This plan defines seven remaining delivery workstreams. They are ordered by depe
 
 ## 3. Complete the content/media publishing vertical
 
-**Existing foundation:** owner-scoped drafts/revisions, explicit approval, durable schedules and worker dispatch; opt-in Telegram text and photo/video media adapters; opt-in Instagram Graph API image publishing; signed public-media URL generation; owner-scoped media storage; bounded FFmpeg processing and local rendering.
+**Existing foundation:** owner-scoped drafts/revisions, explicit approval, durable schedules and worker dispatch; Instagram Graph API image/Reels adapter; signed public-media URL generation; owner-scoped media storage; bounded FFmpeg processing and local rendering. PR #746 adds an optional text-only DANIK queue adapter, disabled by default and not yet production-accepted.
 
 **Remaining work**
-- Complete public HTTPS media-origin configuration, edge controls, Graph API scopes/credentials, and a controlled real-account acceptance test.
+- Complete public HTTPS media-origin configuration, Graph API scopes/credentials, and a controlled Instagram real-account acceptance test.
+- Complete DANIK handoff activation gates: provision matching dedicated secrets, add/verify edge rate limits, deploy the Worker changes, and run one controlled text-only Telegram acceptance test.
+- Design a separate versioned, provider-neutral Telegram media contract; until then KHERADVAR must reject Telegram image/video drafts at the DANIK adapter boundary.
 - Add/verify provider-specific reconciliation for ambiguous social-publishing outcomes, schedule deduplication and operator-visible failure states.
 - Complete end-to-end acceptance for the storyboard/render vertical. PR #271 has already connected owner-scoped saved storyboard revisions to prompt composition and the operator editor; composition remains text-only. PR #272 added the immutable renderer-snapshot value object. PR #273 proposes persistent snapshots, measured source-duration validation, atomic snapshot+task+idempotency submission, and Worker consumption with no mutable-timeline fallback; it remains under exact-head CI/review and is not yet in main. Route-level contract tests now cover authenticated snapshot handoff, missing/foreign drafts, unsaved renderer timelines and malformed timeline input. Remaining work: dashboard render submission from a saved renderer timeline, target-device workflow acceptance, and explicit snapshot-retention operations. Keep beat-only storyboard instructions separate from the cut-only FFmpeg `VideoTimeline` contract.
-- Keep external generation providers optional, reviewed, disabled by default and approval-gated; no video-generation adapter is currently registered. PR #266 now requires read-only lookup by idempotency key in every adapter contract, but no end-to-end reconciliation service or adapter is implemented.
+- Keep external image/video generation providers optional, reviewed, disabled by default and approval-gated; the video-generation registry is empty and prompt-to-video generation is not operational. PR #266 now requires read-only lookup by idempotency key in every adapter contract, but no end-to-end reconciliation service or adapter is implemented.
 
 **Depends on:** existing asset store, schedule dispatcher, approval policy, and secret configuration.
 
