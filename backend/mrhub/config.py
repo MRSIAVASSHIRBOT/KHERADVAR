@@ -18,7 +18,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "MR_SIAVASH_HUB_AI"
+    app_name: str = "KHERADVAR"
     environment: str = Field(default="development", pattern="^(development|test|production)$")
     host: str = "127.0.0.1"
     port: int = Field(default=8000, ge=1, le=65535)
