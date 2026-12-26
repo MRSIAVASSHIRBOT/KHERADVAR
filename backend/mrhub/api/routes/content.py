@@ -126,7 +126,9 @@ class ContentDraftGenerateRequest(BaseModel):
     def normalize_required_text_fields(cls, value: str) -> str:
         normalized = value.strip()
         if not normalized or "\\x00" in normalized:
-            raise ValueError("Content generation fields must not be blank or contain NUL characters")
+            raise ValueError(
+                "Content generation fields must not be blank or contain NUL characters"
+            )
         return normalized
 
     @field_validator("audience", "call_to_action")
