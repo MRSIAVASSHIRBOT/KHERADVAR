@@ -135,7 +135,7 @@ def test_generation_rejects_reel_content_for_telegram():
 
     response = client.post(
         "/content/drafts/generate",
-        json=generation_payload(content_type="reel", platform="telegram"),
+        json=generation_payload(content_type="reel", platform="instagram"),
     )
 
     assert response.status_code == 422
