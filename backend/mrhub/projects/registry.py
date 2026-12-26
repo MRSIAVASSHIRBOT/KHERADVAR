@@ -19,9 +19,9 @@ CORE_DASHBOARD_PROJECT_IDS = frozenset({
 PROJECTS: tuple[dict[str, str | None], ...] = (
     {
         "project_id": "mr-siavash-hub-ai",
-        "name": "MR_SIAVASH_HUB_AI",
-        "repository": "MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI",
-        "repository_url": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI",
+        "name": "KHERADVAR",
+        "repository": "MRSIAVASSHIRBOT/KHERADVAR",
+        "repository_url": "https://github.com/MRSIAVASSHIRBOT/KHERADVAR",
         "service_url": None,
         "description": "هستهٔ دستیار هوشمند، گردش‌کارها و پنل مدیریت",
     },
