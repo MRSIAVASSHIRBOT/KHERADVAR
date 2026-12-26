@@ -9,7 +9,7 @@ The campaign API links one approved Instagram Reel draft to one approved Telegra
 3. Approve both drafts. Editing either draft revokes its approval through the existing draft lifecycle.
 4. Create a campaign by supplying the two draft IDs.
 5. Schedule the campaign once. Both platform schedules are inserted in one SQLite transaction with a shared scheduled time and independent idempotency keys.
-6. The existing worker dispatches each schedule through its configured provider adapter. Campaign status is derived from both schedule outcomes; it does not claim cross-provider atomic delivery.
+6. The existing worker dispatches Instagram through its configured provider adapter. Telegram delivery is exclusively owned by DANIK; this repository currently has no DANIK handoff adapter, so Telegram campaign schedules fail closed until that authenticated contract is implemented. Campaign status is derived from both schedule outcomes; it does not claim cross-provider atomic delivery.
 7. A campaign can be cancelled only while both schedules are still pending. Once either delivery starts, paired cancellation is rejected.
 
 ## API
