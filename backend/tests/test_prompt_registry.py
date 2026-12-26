@@ -20,6 +20,7 @@ def test_default_registry_is_frozen_and_catalog_does_not_expose_template_source(
         "gpi.work_order",
         "awi.execution_plan",
         "agent.orchestrator",
+        "content.draft",
     }
     assert all("source" not in item for item in catalog["templates"])
     with pytest.raises(PromptTemplateError, match="frozen"):
