@@ -4323,7 +4323,7 @@
       await loadContentDrafts();
       message(
         "#content-generation-message",
-        "پیش‌نویس با مدل محلی تولید و ذخیره شد؛ هنوز تأیید یا منتشر نشده است.",
+        "پیش‌نویس ذخیره شد؛ منابع و ادعاهای factual را بررسی کن؛ هنوز تأیید یا منتشر نشده است.",
         "success"
       );
     } catch (error) {
