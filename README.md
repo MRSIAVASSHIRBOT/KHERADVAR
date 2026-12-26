@@ -16,7 +16,7 @@ KHERADVAR is the central coordination and shared-intelligence layer of the ecosy
 - DANIK: Telegram transport, command routing and user-facing bot interaction.
 - KHERADVAR: central orchestration, shared capabilities, policy, memory/knowledge and integration contracts.
 
-HUB does not replace the local safety controls of SIA or the Telegram access controls of DANIK. Integrations use versioned authenticated contracts rather than direct access to another product's database.
+KHERADVAR does not replace the local safety controls of SIA or the Telegram access controls of DANIK. Integrations use versioned authenticated contracts rather than direct access to another product's database.
 
 ## Implemented application surface
 
