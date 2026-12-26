@@ -758,6 +758,41 @@
           </section>
         </div>
 
+        <form id="content-generation-form" class="form-grid">
+          <label>پلتفرم خروجی
+            <select name="platform" required>
+              <option value="telegram">Telegram</option>
+              <option value="instagram">Instagram</option>
+              <option value="generic">عمومی</option>
+            </select>
+          </label>
+          <label>نوع محتوا
+            <select name="content_type" required>
+              <option value="post_text">متن پست</option>
+              <option value="caption">کپشن</option>
+              <option value="script">سناریو</option>
+              <option value="reel_script">سناریوی ریلز</option>
+              <option value="video_brief">شرح ویدئو</option>
+            </select>
+          </label>
+          <label class="field-wide">موضوع و هدف محتوا
+            <textarea name="brief" rows="3" required minlength="10" maxlength="4000" placeholder="موضوع، هدف و نکات اصلی محتوا را توضیح بده."></textarea>
+          </label>
+          <label>زبان<input name="language" value="Persian" required maxlength="40"></label>
+          <label>مخاطب هدف<input name="audience" maxlength="300" placeholder="مثلاً علاقه‌مندان مبتدی شبکه"></label>
+          <label>لحن<input name="tone" value="clear, useful and natural" maxlength="160"></label>
+          <label>دعوت به اقدام<input name="call_to_action" maxlength="300" placeholder="اختیاری"></label>
+          <label class="field-wide">محدودیت‌ها (هر مورد در یک خط)
+            <textarea name="constraints" rows="2" maxlength="3000" placeholder="آمار ساختگی نیاور. منابع تأییدنشده را قطعی معرفی نکن."></textarea>
+          </label>
+          <label class="field-wide">یادداشت‌ها و منابع (هر مورد در یک خط)
+            <textarea name="source_notes" rows="2" maxlength="10000" placeholder="نکات یا اطلاعاتی که باید در محتوا لحاظ شوند."></textarea>
+          </label>
+          <button class="button button-primary" type="submit">تولید پیش‌نویس با مدل محلی</button>
+        </form>
+        <p id="content-generation-message" class="message" role="status" aria-live="polite"></p>
+        <p class="muted">تولید متن فقط با مدل محلیِ فعال‌شده انجام می‌شود؛ اگر مدل محلی پیکربندی نشده باشد، عملیات متوقف می‌شود. خروجی فقط پیش‌نویس ذخیره‌شده است و خودکار تأیید یا منتشر نمی‌شود.</p>
+
         <form id="content-draft-form" class="form-grid">
           <label>عنوان<input name="title" required maxlength="200"></label>
           <label>پلتفرم
