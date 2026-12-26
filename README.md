@@ -1,22 +1,22 @@
-# MR_SIAVASH_HUB_AI
+# KHERADVAR
 
-**Local-first modular AI workspace and central control plane for the MR_SIAVASH ecosystem**
+**Local-first modular intelligence and orchestration platform for the FARASOO, SIA and DANIK ecosystem**
 
-This project provides a locally operated AI workspace with an authenticated API, operator UI, task/job lifecycle, policy and approval boundaries, model-provider adapters, memory and knowledge components, registered tools, agent/workflow planning, integrations and media/video intelligence modules.
+KHERADVAR provides a locally operated AI workspace with an authenticated API, operator UI, task/job lifecycle, policy and approval boundaries, model-provider adapters, memory and knowledge components, registered tools, agent/workflow planning, integrations and media/video intelligence modules.
 
-**Current GitHub repository path:** MRSIAVASSHIRBOT/KHERADVAR. GitHub redirects the former MR_SIAVASH_HUB_AI repository URL to this repository. The Python distribution and runtime service retain the product identifier mr-siavash-hub-ai; the product name in this README remains MR_SIAVASH_HUB_AI.
+**Current product identity:** KHERADVAR. The GitHub repository is `MRSIAVASSHIRBOT/KHERADVAR`. The Python package and selected internal compatibility identifiers retain the legacy `mr-siavash-hub-ai` name; those identifiers are not the product's current name.
 
 > This is a modular application with typed and policy-controlled capabilities, not an unrestricted autonomous shell. A module, API route or roadmap document is not evidence that a provider, device, external account or production deployment is currently connected.
 
 ## Product role
 
-HUB is the central coordination and shared-intelligence layer of the ecosystem. It owns the central task/policy model, private workspace services and cross-project integration contracts. The connected products retain their own responsibilities:
+KHERADVAR is the central coordination and shared-intelligence layer of the ecosystem. It owns the central task/policy model, private workspace services and cross-project integration contracts. The connected products retain their own responsibilities:
 - FARASOO: public web platform and learning/editorial experience.
 - SIA: device-local Windows/Android operations and device permissions.
 - DANIK: Telegram transport, command routing and user-facing bot interaction.
-- HUB: central orchestration, shared capabilities, policy, memory/knowledge and integration contracts.
+- KHERADVAR: central orchestration, shared capabilities, policy, memory/knowledge and integration contracts.
 
-HUB does not replace the local safety controls of SIA or the Telegram access controls of DANIK. Integrations use versioned authenticated contracts rather than direct access to another product's database.
+KHERADVAR does not replace the local safety controls of SIA or the Telegram access controls of DANIK. Integrations use versioned authenticated contracts rather than direct access to another product's database.
 
 ## Implemented application surface
 
@@ -84,6 +84,15 @@ These modules are subject to configured database, authentication and policy boun
 Tool access must remain explicit, least-privileged and auditable. A tool appearing in the registry does not mean its external credentials are configured or that it is authorized for every task.
 
 ### Content, media and video intelligence
+The authenticated content workflow includes:
+- Owner-scoped text drafts, revisions, approval, scheduling and audit records.
+- Local-only AI text-draft generation from an owner brief for posts, long-form articles/news, captions, scripts and video briefs. Generated output remains unapproved and unpublished until owner review.
+- Telegram transport exclusively through DANIK; the current handoff is text-only and remains disabled until production secrets, edge rate limits and live acceptance are complete.
+- Instagram Graph API publishing adapters that still require owner credentials, scopes, public media hosting and a controlled real-account acceptance test.
+- Video analysis, storyboard and timeline planning, plus bounded FFmpeg rendering of owner-provided source footage.
+
+KHERADVAR does not train a large image/video model. AI image and prompt-to-video generation require a separately configured external provider; no image-generation provider or video-generation adapter is registered by default. A storyboard, prompt or render job is not proof that source footage was generated.
+
 The repository includes content campaign/scheduling modules, media storage abstractions and a video-intelligence subsystem with components for:
 - Video metadata and frame extraction/analysis.
 - Scene detection and visual analysis.
