@@ -60,7 +60,7 @@ def test_project_registry_lists_only_explicit_active_projects(tmp_path, monkeypa
     assert payload["projects"][0]["name"] == "KHERADVAR"
     assert payload["projects"][0]["repository"] == "MRSIAVASSHIRBOT/KHERADVAR"
     assert [project["name"] for project in payload["projects"]] == [
-        "KHERADVAR", "FARASOO", "SIA", "DANIK"
+        "KHERADVAR", "FARASOO", "DANIK"
     ]
     assert len(payload["observed_at"]) > 10
     assert [project["project_id"] for project in payload["projects"]] == [
@@ -94,8 +94,12 @@ def test_project_registry_lists_only_explicit_active_projects(tmp_path, monkeypa
         for project in payload["projects"]
     )
     assert payload["projects"][1]["service_url"] == "https://farasoo.cv"
-    assert payload["projects"][2]["repository"] == "MRSIAVASSHIRBOT/SIA"
-    assert payload["projects"][3]["repository"] == "MRSIAVASSHIRBOT/DANIK"
+    assert payload["projects"][2]["repository"] == "MRSIAVASSHIRBOT/DANIK"
+    static_projects = registry.build_project_registry()["projects"]
+    assert [project["name"] for project in static_projects] == [
+        "KHERADVAR", "FARASOO", "SIA", "DANIK"
+    ]
+    assert static_projects[2]["repository"] == "MRSIAVASSHIRBOT/SIA"
     assert payload["projects"][2]["service_url"] is None
     for project in payload["projects"]:
         observations = project["status_observations"]
