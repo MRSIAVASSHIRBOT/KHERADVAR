@@ -2,7 +2,7 @@
 
 ## Status
 
-An initial H14 implementation slice is available on the H14 review branch. It covers the GPI WorkOrder generator, AWI plan generator, and Agent Orchestrator protocol. It does not yet migrate every prompt-like string in the repository.
+The source-controlled default registry covers the GPI WorkOrder generator, AWI plan generator, Agent Orchestrator protocol, and local content-draft generator. It does not yet migrate every prompt-like string in the repository.
 
 ## Registry contract
 
@@ -22,8 +22,9 @@ The source-controlled registry provides exact-version resolution and immutable r
 | `gpi.work_order` | `generate_work_order` | 1 |
 | `awi.execution_plan` | `generate_execution_plan` | 1 |
 | `agent.orchestrator` | `AgentOrchestrator` | 1 |
+| `content.draft` | `POST /content/drafts/generate` | 1 |
 
-GPI and AWI accept an optional observer callback for rendered-template provenance. The Agent Orchestrator includes the active template metadata in its run result. The authenticated `GET /agent/prompts` route exposes a metadata-only registry manifest.
+GPI and AWI accept an optional observer callback for rendered-template provenance. The Agent Orchestrator and content-draft endpoint include safe prompt metadata in their results. The authenticated `GET /agent/prompts` route exposes a metadata-only registry manifest.
 
 ## Privacy and trust boundaries
 
@@ -33,11 +34,11 @@ Template contents are application-owned instructions; variables such as user goa
 
 ## Acceptance coverage
 
-The added tests cover frozen/default registration, duplicate and invalid versions, missing/extra/oversized variables, deterministic rendering, template digest stability, GPI/AWI exact-version consumption, Agent Orchestrator provenance, and API metadata exposure without source disclosure.
+The tests cover frozen/default registration, duplicate and invalid versions, missing/extra/oversized variables, deterministic rendering, template digest stability, GPI/AWI exact-version consumption, Agent Orchestrator provenance, content-draft prompt registration, and API metadata exposure without source disclosure.
 
 ## Remaining H14 scope
 
-- Inventory and migrate remaining prompt templates in specialist delegation, multimodal/video analysis, research, content generation, and any provider-specific adapters where central versioning is beneficial.
+- Inventory and migrate remaining prompt templates in specialist delegation, multimodal/video analysis, research, and provider-specific adapters where central versioning is beneficial.
 - Add owner-scoped prompt evaluation datasets and release-to-release regression metrics.
 - Add lifecycle/retention policy for prompt evaluation artifacts without storing user prompts or sensitive provider payloads.
 - Validate prompt-version compatibility across queued work and persisted plan records during release acceptance.

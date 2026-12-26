@@ -4295,6 +4295,52 @@
       .catch((error) => message("#resource-reply-message", error.message, "error"));
   });
 
+  $("#content-generation-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const lines = (name) => String(form.get(name) || "")
+      .split(/\r?\n/)
+      .map((value) => value.trim())
+      .filter(Boolean);
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    button.disabled = true;
+    message("#content-generation-message", "در حال تولید پیش‌نویس با مدل محلی…");
+    try {
+      await api("/content/drafts/generate", {
+        method: "POST",
+        body: {
+          platform: form.get("platform"),
+          content_type: form.get("content_type"),
+          brief: form.get("brief"),
+          language: form.get("language"),
+          audience: form.get("audience"),
+          tone: form.get("tone"),
+          call_to_action: form.get("call_to_action"),
+          constraints: lines("constraints"),
+          source_notes: lines("source_notes"),
+        },
+      });
+      await loadContentDrafts();
+      message(
+        "#content-generation-message",
+        "پیش‌نویس ذخیره شد؛ منابع و ادعاهای factual را بررسی کن؛ هنوز تأیید یا منتشر نشده است.",
+        "success"
+      );
+    } catch (error) {
+      const explanations = {
+        "The service is temporarily unavailable.": "مدل محلی فعال یا در دسترس نیست؛ هیچ مدل راه‌دوری فراخوانی نشد.",
+        "A required upstream operation failed.": "مدل محلی خروجی ساختاریافتهٔ معتبر نداد؛ پیش‌نویسی ذخیره نشد.",
+      };
+      message(
+        "#content-generation-message",
+        explanations[error.message] || error.message,
+        "error"
+      );
+    } finally {
+      button.disabled = false;
+    }
+  });
+
   $("#content-draft-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
