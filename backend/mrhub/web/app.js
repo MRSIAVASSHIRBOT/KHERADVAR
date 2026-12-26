@@ -4328,10 +4328,8 @@
       );
     } catch (error) {
       const explanations = {
-        local_content_generation_unavailable: "مدل محلی فعال یا پیکربندی نشده است؛ هیچ مدل راه‌دوری فراخوانی نشد.",
-        content_generation_invalid_model_output: "مدل خروجی ساختاریافتهٔ معتبر نداد؛ پیش‌نویسی ذخیره نشد.",
-        provider_timeout: "زمان مجاز مدل محلی تمام شد؛ پیش‌نویسی ذخیره نشد.",
-        provider_rate_limited: "درخواست مدل محلی موقتاً محدود شده است.",
+        "The service is temporarily unavailable.": "مدل محلی فعال یا در دسترس نیست؛ هیچ مدل راه‌دوری فراخوانی نشد.",
+        "A required upstream operation failed.": "مدل محلی خروجی ساختاریافتهٔ معتبر نداد؛ پیش‌نویسی ذخیره نشد.",
       };
       message(
         "#content-generation-message",
