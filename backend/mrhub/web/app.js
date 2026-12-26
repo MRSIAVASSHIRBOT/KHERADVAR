@@ -4327,7 +4327,17 @@
         "success"
       );
     } catch (error) {
-      message("#content-generation-message", error.message, "error");
+      const explanations = {
+        local_content_generation_unavailable: "مدل محلی فعال یا پیکربندی نشده است؛ هیچ مدل راه‌دوری فراخوانی نشد.",
+        content_generation_invalid_model_output: "مدل خروجی ساختاریافتهٔ معتبر نداد؛ پیش‌نویسی ذخیره نشد.",
+        provider_timeout: "زمان مجاز مدل محلی تمام شد؛ پیش‌نویسی ذخیره نشد.",
+        provider_rate_limited: "درخواست مدل محلی موقتاً محدود شده است.",
+      };
+      message(
+        "#content-generation-message",
+        explanations[error.message] || error.message,
+        "error"
+      );
     } finally {
       button.disabled = false;
     }
