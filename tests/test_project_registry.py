@@ -57,6 +57,8 @@ def test_project_registry_lists_only_explicit_active_projects(tmp_path, monkeypa
     payload = response.json()
     assert payload["contract_version"] == "1.0"
     assert payload["source"] == "explicit_project_registry"
+    assert payload["projects"][0]["name"] == "KHERADVAR"
+    assert payload["projects"][0]["repository"] == "MRSIAVASSHIRBOT/KHERADVAR"
     assert len(payload["observed_at"]) > 10
     assert [project["project_id"] for project in payload["projects"]] == [
         "mr-siavash-hub-ai",
