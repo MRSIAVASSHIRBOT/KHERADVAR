@@ -22,6 +22,7 @@ The source-controlled registry provides exact-version resolution and immutable r
 | `gpi.work_order` | `generate_work_order` | 1 |
 | `awi.execution_plan` | `generate_execution_plan` | 1 |
 | `agent.orchestrator` | `AgentOrchestrator` | 1 |
+| `content.draft` | `POST /content/drafts/generate` | 1 |
 
 GPI and AWI accept an optional observer callback for rendered-template provenance. The Agent Orchestrator includes the active template metadata in its run result. The authenticated `GET /agent/prompts` route exposes a metadata-only registry manifest.
 
