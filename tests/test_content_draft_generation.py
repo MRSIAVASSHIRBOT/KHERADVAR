@@ -115,7 +115,7 @@ def test_content_generation_fails_closed_when_local_model_is_not_configured(monk
     response = client.post("/content/drafts/generate", json=generation_payload())
 
     assert response.status_code == 503
-    assert response.json()["detail"] == "local_content_generation_unavailable"
+    assert response.json()["detail"] == "The service is temporarily unavailable."
     assert client.get("/content/drafts").json()["count"] == 0
 
 
@@ -126,7 +126,7 @@ def test_invalid_model_output_does_not_create_a_draft(monkeypatch):
     response = client.post("/content/drafts/generate", json=generation_payload())
 
     assert response.status_code == 502
-    assert response.json()["detail"] == "content_generation_invalid_model_output"
+    assert response.json()["detail"] == "A required upstream operation failed."
     assert client.get("/content/drafts").json()["count"] == 0
 
 
