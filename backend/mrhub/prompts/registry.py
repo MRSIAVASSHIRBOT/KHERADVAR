@@ -311,7 +311,7 @@ def build_default_prompt_registry() -> PromptRegistry:
             "generation, external provider spend, scheduling, or publication.\\n"
             "OWNER BRIEF JSON:\\n$brief_json"
         ),
-        max_rendered_chars=16_000,
+        max_rendered_chars=30_000,
     )
     registry.freeze()
     return registry
