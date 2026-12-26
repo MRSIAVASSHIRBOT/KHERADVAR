@@ -1,6 +1,7 @@
 """Authenticated local-first content draft lifecycle; no publishing side effects."""
 from __future__ import annotations
 
+import json
 import shutil
 import sqlite3
 import tempfile
@@ -10,13 +11,17 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 from starlette.background import BackgroundTask
 
 from mrhub.api.dependencies import require_user
+from mrhub.api.routes.models import build_model_router
 from mrhub.config import get_settings
 from mrhub.content.openmontage import build_openmontage_handoff_bundle
 from mrhub.content.repository import ContentDraftRepository, MediaAttachmentError
+from mrhub.prompts.registry import DEFAULT_PROMPT_REGISTRY
+from mrhub.providers.base import ProviderError, ProviderRequest
+from mrhub.providers.router import ModelRequest
 from mrhub.media.repository import MAX_OUTPUT_BYTES, MediaAssetRepository
 from mrhub.security.audit import AuditLogger
 from mrhub.security.auth import AuthenticatedUser
@@ -91,6 +96,72 @@ class ContentDraftUpdate(BaseModel):
         return normalized
 
 
+class ContentDraftGenerateRequest(BaseModel):
+    """Bounded request for a local-model draft; it never approves or publishes."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    platform: Platform
+    content_type: ContentType
+    brief: str = Field(min_length=10, max_length=4_000)
+    language: str = Field(default="Persian", min_length=2, max_length=40)
+    audience: str = Field(default="", max_length=300)
+    tone: str = Field(default="clear, useful and natural", max_length=160)
+    call_to_action: str = Field(default="", max_length=300)
+    constraints: list[str] = Field(default_factory=list, max_length=10)
+    source_notes: list[str] = Field(default_factory=list, max_length=10)
+    max_output_tokens: int = Field(default=1_024, ge=128, le=2_048, strict=True)
+    timeout_seconds: float = Field(default=90.0, ge=5.0, le=180.0)
+
+    @field_validator("brief", "language", "audience", "tone", "call_to_action")
+    @classmethod
+    def normalize_text_fields(cls, value: str) -> str:
+        normalized = value.strip()
+        if "\\x00" in normalized:
+            raise ValueError("Content generation fields must not contain NUL characters")
+        return normalized
+
+    @field_validator("constraints", "source_notes")
+    @classmethod
+    def validate_bounded_items(cls, values: list[str]) -> list[str]:
+        normalized = [value.strip() for value in values]
+        if any(not value or len(value) > 1_000 or "\\x00" in value for value in normalized):
+            raise ValueError("Content generation list items must contain 1 to 1000 valid characters")
+        return normalized
+
+    @model_validator(mode="after")
+    def validate_platform_content_type(self) -> "ContentDraftGenerateRequest":
+        if self.content_type == "reel" and self.platform != "instagram":
+            raise ValueError("Reel drafts are supported only for Instagram")
+        return self
+
+
+class GeneratedContentDraft(BaseModel):
+    """Strict model output; extra keys and unstructured prose are rejected."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=200)
+    body: str = Field(min_length=1, max_length=20_000)
+    hashtags: list[str] = Field(default_factory=list, max_length=30)
+
+    @field_validator("title", "body")
+    @classmethod
+    def normalize_generated_text(cls, value: str) -> str:
+        normalized = value.strip()
+        if not normalized or "\\x00" in normalized:
+            raise ValueError("Generated content text is empty or invalid")
+        return normalized
+
+    @field_validator("hashtags")
+    @classmethod
+    def normalize_generated_hashtags(cls, values: list[str]) -> list[str]:
+        normalized = [value.strip() for value in values]
+        if any(not value or len(value) > 60 or "\\x00" in value for value in normalized):
+            raise ValueError("Generated hashtags must contain 1 to 60 valid characters")
+        return normalized
+
+
 def _repository() -> ContentDraftRepository:
     return ContentDraftRepository(get_settings().database_path)
 
@@ -146,6 +217,108 @@ def create_draft(
         raise HTTPException(status_code=422, detail="Content draft violates a storage constraint") from exc
     _audit(repository, user, "content.draft_created", str(record["draft_id"]), "draft_created")
     return record
+
+
+
+
+@router.post("/generate", status_code=201)
+def generate_content_draft(
+    payload: ContentDraftGenerateRequest,
+    user: Annotated[AuthenticatedUser, Depends(require_user)],
+) -> dict[str, object]:
+    """Generate one unapproved draft using an explicitly configured local model only."""
+    settings = get_settings()
+    if not settings.local_inference_enabled or not settings.local_inference_model:
+        raise HTTPException(status_code=503, detail="local_content_generation_unavailable")
+
+    brief_data = payload.model_dump(mode="json")
+    brief_data.pop("max_output_tokens", None)
+    brief_data.pop("timeout_seconds", None)
+    prompt = DEFAULT_PROMPT_REGISTRY.render(
+        "content.draft",
+        version=1,
+        variables={
+            "brief_json": json.dumps(
+                brief_data,
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+            )
+        },
+    )
+    try:
+        model_router = build_model_router(
+            provider_mode="local",
+            include_stub=False,
+            max_timeout_seconds=payload.timeout_seconds,
+        )
+        response = model_router.generate(
+            ModelRequest(prefer_local=True),
+            ProviderRequest(
+                input_text=prompt.text,
+                max_output_tokens=payload.max_output_tokens,
+                timeout_seconds=payload.timeout_seconds,
+            ),
+        )
+    except ProviderError as exc:
+        raise HTTPException(status_code=503, detail=exc.code) from exc
+    except LookupError as exc:
+        raise HTTPException(
+            status_code=503, detail="local_content_generation_unavailable"
+        ) from exc
+
+    try:
+        generated = GeneratedContentDraft.model_validate_json(response.output_text)
+    except (ValidationError, ValueError) as exc:
+        raise HTTPException(
+            status_code=502, detail="content_generation_invalid_model_output"
+        ) from exc
+
+    repository = _repository()
+    try:
+        record = repository.create(
+            user.user_id,
+            user.user_id,
+            platform=payload.platform,
+            content_type=payload.content_type,
+            title=generated.title,
+            body=generated.body,
+            hashtags=generated.hashtags,
+        )
+    except sqlite3.IntegrityError as exc:
+        duplicate = repository.find_duplicate(
+            user.user_id,
+            repository._hash(
+                payload.platform,
+                payload.content_type,
+                generated.body,
+                generated.hashtags,
+            ),
+        )
+        if duplicate is not None:
+            raise _duplicate_conflict() from exc
+        raise HTTPException(
+            status_code=422, detail="Generated content violates a storage constraint"
+        ) from exc
+
+    _audit(
+        repository,
+        user,
+        "content.draft_generated",
+        str(record["draft_id"]),
+        "local_model_generated_unapproved_draft",
+    )
+    return {
+        "draft": record,
+        "generation": {
+            "provider": response.provider,
+            "model": response.model,
+            "local": True,
+            "prompt_template": prompt.metadata(),
+            "approved": False,
+            "published": False,
+        },
+    }
 
 
 @router.get("")
