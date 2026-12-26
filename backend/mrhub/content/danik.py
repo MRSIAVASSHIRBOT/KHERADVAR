@@ -36,7 +36,8 @@ class DanikPublishQueueAdapter:
     ) -> None:
         if not isinstance(publish_secret, str) or len(publish_secret) < 32:
             raise ValueError(
-                "A dedicated DANIK publishing secret of at least 32 characters is required"
+                "A dedicated DANIK publishing secret of at least 32 characters "
+                "is required"
             )
         try:
             parsed = urlsplit(base_url)
@@ -59,7 +60,9 @@ class DanikPublishQueueAdapter:
         if not 1.0 <= timeout_seconds <= 30.0:
             raise ValueError("DANIK request timeout must be between 1 and 30 seconds")
         if not 0.1 <= poll_interval_seconds <= 10.0:
-            raise ValueError("DANIK polling interval must be between 0.1 and 10 seconds")
+            raise ValueError(
+                "DANIK polling interval must be between 0.1 and 10 seconds"
+            )
         if not 5.0 <= wait_timeout_seconds <= 120.0:
             raise ValueError(
                 "DANIK wait timeout must be between 5 and 120 seconds"
@@ -84,9 +87,13 @@ class DanikPublishQueueAdapter:
 
     @staticmethod
     def _post_text(draft: dict[str, object]) -> str:
-        if any(draft.get(key) is not None for key in ("media_asset", "media_url", "video_url", "image_url")):
+        if any(
+            draft.get(key) is not None
+            for key in ("media_asset", "media_url", "video_url", "image_url")
+        ):
             raise PermanentPublishError(
-                "DANIK handoff currently accepts text-only posts; media handoff is not enabled"
+                "DANIK handoff currently accepts text-only posts; "
+                "media handoff is not enabled"
             )
         title = draft.get("title")
         body = draft.get("body")
@@ -130,7 +137,9 @@ class DanikPublishQueueAdapter:
                 )
             return PublishReceipt(provider_post_id=str(message_id))
         if status in {"failed", "expired"}:
-            raise PermanentPublishError("DANIK definitively rejected or expired the publication")
+            raise PermanentPublishError(
+                "DANIK definitively rejected or expired the publication"
+            )
         if status == "delivery_unknown":
             raise UnknownPublishOutcome("DANIK could not confirm Telegram delivery")
         if status in {"pending", "processing"}:
@@ -149,13 +158,15 @@ class DanikPublishQueueAdapter:
             ) from exc
         if response.status_code != 200:
             raise UnknownPublishOutcome(
-                "DANIK status could not be verified; publication will not be resubmitted"
+                "DANIK status could not be verified; publication will not "
+                "be resubmitted"
             )
         try:
             payload = response.json()
         except ValueError as exc:
             raise UnknownPublishOutcome(
-                "DANIK returned an unreadable status; publication will not be resubmitted"
+                "DANIK returned an unreadable status; publication will not "
+                "be resubmitted"
             ) from exc
         if not isinstance(payload, dict) or payload.get("ok") is not True:
             raise UnknownPublishOutcome(
@@ -173,7 +184,8 @@ class DanikPublishQueueAdapter:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise UnknownPublishOutcome(
-                    "DANIK publication remains pending; request is quarantined and will not be resubmitted"
+                    "DANIK publication remains pending; request is quarantined "
+                    "and will not be resubmitted"
                 )
             time.sleep(min(self._poll_interval, remaining))
 
