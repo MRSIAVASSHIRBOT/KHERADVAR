@@ -89,7 +89,9 @@ class DanikPublishQueueAdapter:
     def _post_text(draft: dict[str, object]) -> str:
         if any(
             draft.get(key) is not None
-            for key in ("media_asset_id", "media_asset", "media_url", "video_url", "image_url")
+            for key in (
+                "media_asset_id", "media_asset", "media_url", "video_url", "image_url"
+            )
         ):
             raise PermanentPublishError(
                 "DANIK handoff currently accepts text-only posts; "
