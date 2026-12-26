@@ -4299,7 +4299,7 @@
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const lines = (name) => String(form.get(name) || "")
-      .split(/\\r?\\n/)
+      .split(/\r?\n/)
       .map((value) => value.trim())
       .filter(Boolean);
     const button = event.currentTarget.querySelector('button[type="submit"]');
