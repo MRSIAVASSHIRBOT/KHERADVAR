@@ -130,7 +130,7 @@ def test_invalid_model_output_does_not_create_a_draft(monkeypatch):
     assert client.get("/content/drafts").json()["count"] == 0
 
 
-def test_generation_rejects_reel_content_for_telegram():
+def test_generation_rejects_reel_media_draft_without_asset():
     client = authenticated_client()
 
     response = client.post(
