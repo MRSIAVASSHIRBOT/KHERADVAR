@@ -1,8 +1,6 @@
 import json
 
 import pytest
-from fastapi.testclient import TestClient
-
 from client_helpers import authenticated_client
 from mrhub.api.routes import content as content_routes
 from mrhub.config import get_settings
@@ -41,7 +39,7 @@ def generation_payload(**updates):
     return payload
 
 
-def enable_local_generation(monkeypatch, client, output_text):
+def enable_local_generation(monkeypatch, output_text):
     settings = content_routes.get_settings().model_copy(
         update={
             "local_inference_enabled": True,
@@ -68,7 +66,9 @@ def test_local_model_creates_unapproved_owner_scoped_draft(monkeypatch):
         "هنگام عیب‌یابی، نوع رکورد و پاسخ دریافتی را بررسی کنید.",
         "hashtags": ["#شبکه", "#DNS"],
     }
-    router, calls = enable_local_generation(monkeypatch, client, json.dumps(output, ensure_ascii=False))
+    router, calls = enable_local_generation(
+        monkeypatch, json.dumps(output, ensure_ascii=False)
+    )
 
     response = client.post("/content/drafts/generate", json=generation_payload())
 
@@ -107,7 +107,9 @@ def test_content_generation_fails_closed_when_local_model_is_not_configured(monk
     monkeypatch.setattr(
         content_routes,
         "build_model_router",
-        lambda **kwargs: pytest.fail("No provider should be selected when local inference is disabled"),
+        lambda **kwargs: pytest.fail(
+            "No provider should be selected when local inference is disabled"
+        ),
     )
 
     response = client.post("/content/drafts/generate", json=generation_payload())
@@ -119,7 +121,7 @@ def test_content_generation_fails_closed_when_local_model_is_not_configured(monk
 
 def test_invalid_model_output_does_not_create_a_draft(monkeypatch):
     client = authenticated_client()
-    enable_local_generation(monkeypatch, client, "Here is your content, not JSON.")
+    enable_local_generation(monkeypatch, "Here is your content, not JSON.")
 
     response = client.post("/content/drafts/generate", json=generation_payload())
 
