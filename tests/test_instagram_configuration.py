@@ -59,7 +59,9 @@ def test_danik_adapter_requires_explicit_enablement_and_secret():
     config = Settings(
         _env_file=None,
         danik_publish_enabled=True,
-        danik_publish_base_url="https://mr-siavash-el-ir-bot.mrsiavashirbot.workers.dev",
+        danik_publish_base_url=(
+            "https://mr-siavash-el-ir-bot.mrsiavashirbot.workers.dev"
+        ),
         danik_publish_secret=SecretStr("dedicated-test-secret-that-is-long-enough"),
     )
     adapters = configured_publish_adapters(config)
@@ -71,7 +73,9 @@ def test_danik_adapter_does_not_register_without_secret():
     config = Settings(
         _env_file=None,
         danik_publish_enabled=True,
-        danik_publish_base_url="https://mr-siavash-el-ir-bot.mrsiavashirbot.workers.dev",
+        danik_publish_base_url=(
+            "https://mr-siavash-el-ir-bot.mrsiavashirbot.workers.dev"
+        ),
     )
 
     assert "telegram" not in configured_publish_adapters(config)
