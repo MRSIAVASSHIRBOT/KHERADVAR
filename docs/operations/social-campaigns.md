@@ -9,7 +9,7 @@ The campaign API links one approved Instagram Reel draft to one approved Telegra
 3. Approve both drafts. Editing either draft revokes its approval through the existing draft lifecycle.
 4. Create a campaign by supplying the two draft IDs.
 5. Schedule the campaign once. Both platform schedules are inserted in one SQLite transaction with a shared scheduled time and independent idempotency keys.
-6. The existing worker dispatches Instagram through its configured provider adapter. Telegram delivery is exclusively owned by DANIK; this repository currently has no DANIK handoff adapter, so Telegram campaign schedules fail closed until that authenticated contract is implemented. Campaign status is derived from both schedule outcomes; it does not claim cross-provider atomic delivery.
+6. The existing worker dispatches Instagram through its configured provider adapter. Telegram delivery is exclusively owned by DANIK through the optional text-only queue adapter; it remains disabled until its dedicated secret and endpoint are configured. Telegram campaign media is not supported by this handoff. Campaign status is derived from both schedule outcomes; it does not claim cross-provider atomic delivery.
 7. A campaign can be cancelled only while both schedules are still pending. Once either delivery starts, paired cancellation is rejected.
 
 ## API
@@ -66,7 +66,7 @@ The preview uses only the submitted or saved user fields. It always appends the 
 
 - Verify the Instagram professional account, current Graph API version, scopes, public HTTPS media origin, and real-account Reel acceptance.
 - Rotate any Telegram bot token that may have appeared in diagnostic URLs. Store the replacement only in the deployment secret store and confirm the target channel ID.
-- PostZen comment automation inventory was empty at the last review. Keep automation inactive until the exact per-post keyword, final user-approved DM copy, public educational resource URL, target account, and scopes are confirmed.
+- No third-party comment-triggered automation is part of the current publishing path. Keep any external automation inactive unless it receives a separate, explicit integration review.
 - The selected resource URL must be a real public HTTPS destination; do not activate a placeholder or assume the Telegram channel URL is the intended resource.
 - Use only supported per-post comment-triggered private replies; respect provider deduplication, send limits, and platform messaging windows. Do not send unsolicited bulk DMs.
 - Record real-provider post IDs and provider analytics separately from mocked CI. Missing provider metrics must be labelled unavailable, not estimated.
