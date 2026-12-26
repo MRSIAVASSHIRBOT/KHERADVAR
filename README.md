@@ -93,16 +93,6 @@ The authenticated content workflow includes:
 
 KHERADVAR does not train a large image/video model. AI image and prompt-to-video generation require a separately configured external provider; no image-generation provider or video-generation adapter is registered by default. A storyboard, prompt or render job is not proof that source footage was generated.
 
-The repository includes content campaign/scheduling modules, media storage abstractions and a video-intelligence subsystem with components for:
-- Video metadata and frame extraction/analysis.
-- Scene detection and visual analysis.
-- Prompt generation from analysis.
-- Typed edit specifications and timeline drafts.
-- Generation/render job records and worker paths.
-- Output routing and bounded rendering preflight.
-
-Actual generation or rendering depends on configured provider/runtime, available system resources, worker process and output storage. A pipeline or API route does not guarantee an external model provider is connected or that every video format can be processed.
-
 ### Defensive security and diagnostics
 - Policy evaluation and tool-permission boundaries.
 - Owner approval flow for sensitive actions.
