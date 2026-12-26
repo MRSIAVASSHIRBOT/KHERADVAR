@@ -19,10 +19,10 @@ from mrhub.api.routes.models import build_model_router
 from mrhub.config import get_settings
 from mrhub.content.openmontage import build_openmontage_handoff_bundle
 from mrhub.content.repository import ContentDraftRepository, MediaAttachmentError
+from mrhub.media.repository import MAX_OUTPUT_BYTES, MediaAssetRepository
 from mrhub.prompts.registry import DEFAULT_PROMPT_REGISTRY
 from mrhub.providers.base import ProviderError, ProviderRequest
 from mrhub.providers.router import ModelRequest
-from mrhub.media.repository import MAX_OUTPUT_BYTES, MediaAssetRepository
 from mrhub.security.audit import AuditLogger
 from mrhub.security.auth import AuthenticatedUser
 
@@ -153,7 +153,7 @@ class ContentDraftGenerateRequest(BaseModel):
         return normalized
 
     @model_validator(mode="after")
-    def validate_platform_content_type(self) -> "ContentDraftGenerateRequest":
+    def validate_platform_content_type(self) -> ContentDraftGenerateRequest:
         if self.content_type == "reel" and self.platform != "instagram":
             raise ValueError("Reel drafts are supported only for Instagram")
         return self
