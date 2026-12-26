@@ -1,4 +1,41 @@
-# Project Status Snapshot — 2026-11-29 (pre-governance merge)
+# Project Status Snapshot — 2026-12-25
+
+**Current repository identity:** `MRSIAVASSHIRBOT/KHERADVAR` (owner `MRSIAVASSHIRBOT`; default branch `main`). This section is the current evidence checkpoint for this repository and supersedes older repository names, branch heads, project scopes, and CI claims preserved in the historical archive below.
+
+## Verified source state
+
+- **Current `main` SHA:** `fc60ae638d160c85119cf51869674276ed705676`.
+- **PR [#743](https://github.com/MRSIAVASSHIRBOT/KHERADVAR/pull/743):** merged with Squash on 2026-12-24 at 22:33:35 UTC.
+- **Merge commit:** [`fc60ae638d160c85119cf51869674276ed705676`](https://github.com/MRSIAVASSHIRBOT/KHERADVAR/commit/fc60ae638d160c85119cf51869674276ed705676).
+- **PR head before merge:** `c4789111ac3b553224601cac5c7e2abe61440277`; its exact-head pre-merge validation completed successfully across six workflows.
+- **Scope:** documentation and a contract regression test only; two files changed, six additions and three deletions. No API, manifest, database schema, credential, deployment, or production behavior changed.
+- **Files:** `docs/integrations/hybrid-integration-contract-v1.md` and `tests/test_hybrid_integration_contract.py`.
+- **Canonical contract state:** `contracts/hybrid/v1/manifest.json` remains `contract_version: 1.3.0`, `status: proposed`. Source implementation and CI do not establish live pairing, production connectivity, or approval. Keep the contract proposed until owner-scoped live acceptance is evidenced.
+
+## Post-merge CI — exact current main SHA
+
+GitHub Actions reports **14 of 14 check-runs completed successfully, 0 failures, and 0 pending** for the exact current `main` SHA above. All seven workflow runs and their 14 jobs have final `success` conclusions.
+
+The completed checks cover runtime smoke, PowerShell syntax, Windows device/backup regression, Windows wheel smoke on Python 3.11 and 3.12, Python 3.11 and 3.12 test matrices, Backend CI, Linux/Windows FFmpeg integration, startup-cleanup regression, workflow security audit, defensive scan, and supply-chain posture.
+
+The Windows device/backup regression job reports **85 passed, 1 Starlette deprecation warning**. Backend CI and the Python 3.11/3.12 test jobs also completed successfully. No failed or cancelled checks remain on this exact `main` SHA.
+
+## Operational and governance boundaries
+
+- No production deployment, database migration/write, secret change, webhook, DNS/route mutation, or live integration acceptance was performed or verified in this work.
+- GitHub repository metadata reports `main` as not protected and the readable ruleset list is empty. The dedicated branch-protection endpoint was not readable through the current integration; do not claim a complete policy audit.
+- This checkpoint is GitHub source/CI evidence only. It is not proof of Cloudflare, database, Telegram, companion-device, or production runtime health.
+- Historical sections below are retained for audit continuity. Their old repository names, project responsibilities, SHAs, open-PR references, and infrastructure observations are dated history; refresh them independently before relying on them.
+
+## Next acceptance gate
+
+1. Exact-main post-merge CI for `fc60ae638d160c85119cf51869674276ed705676` is complete: 14/14 successful, 0 failures, 0 pending.
+2. Keep Hybrid v1.3 proposed until its separate live acceptance criteria are completed and evidenced.
+3. For any later source change, evaluate checks against its exact final commit; do not reuse this historical CI result.
+
+---
+
+## Project Status Snapshot — 2026-11-29 (pre-governance merge)
 
 **Canonical portfolio:** four active products governed by [ADR-0051](../docs/architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md) and [G0–G12](../docs/GOVERNANCE_PRODUCT_STRATEGY_G0_G12.md).
 
