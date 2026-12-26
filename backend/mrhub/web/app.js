@@ -4299,14 +4299,14 @@
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const lines = (name) => String(form.get(name) || "")
-      .split("\\n")
+      .split(/\\r?\\n/)
       .map((value) => value.trim())
       .filter(Boolean);
     const button = event.currentTarget.querySelector('button[type="submit"]');
     button.disabled = true;
     message("#content-generation-message", "در حال تولید پیش‌نویس با مدل محلی…");
     try {
-      const result = await api("/content/drafts/generate", {
+      await api("/content/drafts/generate", {
         method: "POST",
         body: {
           platform: form.get("platform"),
