@@ -11,7 +11,7 @@ Build a compliant, low-cost content funnel for MR_SIAVASH_IR_BOT:
 2. Produce an educational short-form video and a substantive companion Telegram lesson.
 3. Review and approve both assets as one campaign.
 4. Publish Instagram Reels and Telegram content through supported APIs.
-6. Measure reach, engagement, DM delivery, Telegram joins/clicks, and content quality.
+5. Measure reach, engagement, Telegram joins/clicks, and content quality.
 
 The resource CTA may politely invite the recipient to follow the page and share the post before presenting the educational link. Both actions are optional: the resource link must be delivered in the same reply regardless of whether the recipient follows or shares. Never check, infer, or claim that either action occurred. No follow-gating, share-gating, forced follows, unsolicited bulk DMs, scraping private data, or engagement manipulation. A comment-triggered private reply must comply with Meta's messaging rules and PostZen's documented limits.
 
