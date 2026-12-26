@@ -7,7 +7,7 @@ The content vertical stores private drafts and revisions. It can generate text d
 All routes require the authenticated owner.
 
 - `POST /content/drafts` — create a draft for `instagram`, `telegram`, or `generic`, with a content type, title, body, and hashtags.
-- `POST /content/drafts/generate` — generate one structured text draft from an owner brief using the configured local model only. It returns an unapproved draft and safe prompt/provider metadata; it never publishes.
+- `POST /content/drafts/generate` — generate one structured text draft from an owner brief using the configured local model only. It returns an unapproved draft and safe prompt/provider metadata; it never publishes. The response always marks fact-checking as required and sources as unverified, including when owner-provided source notes are present.
 - Long-form articles and news are currently stored under the existing `post_text` content type; specify the desired format and include source notes in the brief. A separate typed article/news schema is not yet implemented.
 - `GET /content/drafts?limit=50&status=draft` — list owned drafts. Status can be `draft`, `approved`, or `archived`.
 - `GET /content/drafts/{draft_id}` — read an owned draft.
