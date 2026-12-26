@@ -117,7 +117,7 @@ class ContentDraftGenerateRequest(BaseModel):
     @classmethod
     def normalize_brief(cls, value: str) -> str:
         normalized = value.strip()
-        if len(normalized) < 10 or "\\x00" in normalized:
+        if len(normalized) < 10 or "\x00" in normalized:
             raise ValueError("Content brief must contain 10 to 4000 valid characters")
         return normalized
 
@@ -125,7 +125,7 @@ class ContentDraftGenerateRequest(BaseModel):
     @classmethod
     def normalize_required_text_fields(cls, value: str) -> str:
         normalized = value.strip()
-        if not normalized or "\\x00" in normalized:
+        if not normalized or "\x00" in normalized:
             raise ValueError(
                 "Content generation fields must not be blank or contain NUL characters"
             )
@@ -135,7 +135,7 @@ class ContentDraftGenerateRequest(BaseModel):
     @classmethod
     def normalize_optional_text_fields(cls, value: str) -> str:
         normalized = value.strip()
-        if "\\x00" in normalized:
+        if "\x00" in normalized:
             raise ValueError("Content generation fields must not contain NUL characters")
         return normalized
 
@@ -144,7 +144,7 @@ class ContentDraftGenerateRequest(BaseModel):
     def validate_bounded_items(cls, values: list[str]) -> list[str]:
         normalized = [value.strip() for value in values]
         if any(
-            not value or len(value) > 1_000 or "\\x00" in value
+            not value or len(value) > 1_000 or "\x00" in value
             for value in normalized
         ):
             raise ValueError(
@@ -172,7 +172,7 @@ class GeneratedContentDraft(BaseModel):
     @classmethod
     def normalize_generated_text(cls, value: str) -> str:
         normalized = value.strip()
-        if not normalized or "\\x00" in normalized:
+        if not normalized or "\x00" in normalized:
             raise ValueError("Generated content text is empty or invalid")
         return normalized
 
@@ -180,7 +180,7 @@ class GeneratedContentDraft(BaseModel):
     @classmethod
     def normalize_generated_hashtags(cls, values: list[str]) -> list[str]:
         normalized = [value.strip() for value in values]
-        if any(not value or len(value) > 60 or "\\x00" in value for value in normalized):
+        if any(not value or len(value) > 60 or "\x00" in value for value in normalized):
             raise ValueError("Generated hashtags must contain 1 to 60 valid characters")
         return normalized
 
