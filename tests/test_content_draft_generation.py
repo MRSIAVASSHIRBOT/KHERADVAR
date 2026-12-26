@@ -1,9 +1,9 @@
 import json
 
 import pytest
+
 from client_helpers import authenticated_client
 from mrhub.api.routes import content as content_routes
-from mrhub.config import get_settings
 from mrhub.providers.base import ProviderResponse
 
 
