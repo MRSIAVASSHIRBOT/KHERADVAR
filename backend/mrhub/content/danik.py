@@ -1,7 +1,6 @@
 """Text-only Telegram publishing through DANIK's authenticated queue."""
 from __future__ import annotations
 
-import json
 import time
 from urllib.parse import urlsplit
 from uuid import NAMESPACE_URL, uuid5
@@ -36,7 +35,9 @@ class DanikPublishQueueAdapter:
         client: httpx.Client | None = None,
     ) -> None:
         if not isinstance(publish_secret, str) or len(publish_secret) < 32:
-            raise ValueError("A dedicated DANIK publishing secret of at least 32 characters is required")
+            raise ValueError(
+                "A dedicated DANIK publishing secret of at least 32 characters is required"
+            )
         try:
             parsed = urlsplit(base_url)
             port = parsed.port
@@ -52,13 +53,17 @@ class DanikPublishQueueAdapter:
             or parsed.query
             or parsed.fragment
         ):
-            raise ValueError("DANIK base URL must use the approved HTTPS Worker host")
+            raise ValueError(
+                "DANIK base URL must use the approved HTTPS Worker host"
+            )
         if not 1.0 <= timeout_seconds <= 30.0:
             raise ValueError("DANIK request timeout must be between 1 and 30 seconds")
         if not 0.1 <= poll_interval_seconds <= 10.0:
             raise ValueError("DANIK polling interval must be between 0.1 and 10 seconds")
         if not 5.0 <= wait_timeout_seconds <= 120.0:
-            raise ValueError("DANIK wait timeout must be between 5 and 120 seconds")
+            raise ValueError(
+                "DANIK wait timeout must be between 5 and 120 seconds"
+            )
 
         self._base_url = f"https://{DANIK_WORKER_HOST}"
         self._headers = {"X-KHERADVAR-PUBLISH-KEY": publish_secret}
@@ -101,13 +106,17 @@ class DanikPublishQueueAdapter:
                 parts.append(tag_text)
         text = "\n\n".join(parts).strip()
         if not text or len(text) > 3800 or "\x00" in text:
-            raise PermanentPublishError("DANIK text must contain 1 to 3800 valid characters")
+            raise PermanentPublishError(
+                "DANIK text must contain 1 to 3800 valid characters"
+            )
         return text
 
     @staticmethod
     def _receipt_or_terminal(payload: object, request_id: str) -> PublishReceipt | None:
         if not isinstance(payload, dict) or payload.get("request_id") != request_id:
-            raise UnknownPublishOutcome("DANIK returned an uncorrelated publication status")
+            raise UnknownPublishOutcome(
+                "DANIK returned an uncorrelated publication status"
+            )
         status = payload.get("status")
         if status == "sent":
             raw_message_id = payload.get("telegram_message_id")
@@ -116,7 +125,9 @@ class DanikPublishQueueAdapter:
             except (TypeError, ValueError):
                 message_id = 0
             if message_id <= 0:
-                raise UnknownPublishOutcome("DANIK sent state did not include a valid Telegram message ID")
+                raise UnknownPublishOutcome(
+                    "DANIK sent state did not include a valid Telegram message ID"
+                )
             return PublishReceipt(provider_post_id=str(message_id))
         if status in {"failed", "expired"}:
             raise PermanentPublishError("DANIK definitively rejected or expired the publication")
@@ -133,15 +144,23 @@ class DanikPublishQueueAdapter:
                 headers=self._headers,
             )
         except httpx.HTTPError as exc:
-            raise UnknownPublishOutcome("DANIK status lookup failed; publication will not be resubmitted") from exc
+            raise UnknownPublishOutcome(
+                "DANIK status lookup failed; publication will not be resubmitted"
+            ) from exc
         if response.status_code != 200:
-            raise UnknownPublishOutcome("DANIK status could not be verified; publication will not be resubmitted")
+            raise UnknownPublishOutcome(
+                "DANIK status could not be verified; publication will not be resubmitted"
+            )
         try:
             payload = response.json()
         except ValueError as exc:
-            raise UnknownPublishOutcome("DANIK returned an unreadable status; publication will not be resubmitted") from exc
+            raise UnknownPublishOutcome(
+                "DANIK returned an unreadable status; publication will not be resubmitted"
+            ) from exc
         if not isinstance(payload, dict) or payload.get("ok") is not True:
-            raise UnknownPublishOutcome("DANIK returned an invalid status; publication will not be resubmitted")
+            raise UnknownPublishOutcome(
+                "DANIK returned an invalid status; publication will not be resubmitted"
+            )
         return payload
 
     def _wait_for_receipt(self, request_id: str) -> PublishReceipt:
