@@ -66,16 +66,18 @@ Exit criteria: a conversation task can retrieve only authorized, in-scope contex
 ## Phase 3 — Content and media vertical
 - [x] Content brief, draft, review, and approval lifecycle
 - [x] Durable scheduled publishing jobs with explicit approval policy and worker-driven dispatch
-- [x] Opt-in Telegram text publishing adapter
-- [x] Media-aware Telegram photo/video upload for approved owner-scoped draft attachments.
-- [x] Opt-in Instagram Graph API image adapter and short-lived signed public-media delivery integrated into the scheduled dispatcher
+- [ ] Authenticated, text-only DANIK queue handoff (PR #746); disabled by default pending shared-secret provisioning, edge rate limits, deployment and live acceptance.
+- [ ] Provider-neutral Telegram image/video handoff through DANIK; no media handoff is currently supported by KHERADVAR.
+- [x] Opt-in Instagram Graph API image/Reels adapter and short-lived signed public-media delivery integrated into the scheduled dispatcher
 - [ ] Configure and externally verify the public HTTPS media origin; validate Graph API credentials/scopes and complete a controlled professional-account acceptance test
 - [x] Owner-scoped local media asset registry and metadata
 - [x] Bounded local FFmpeg video-transcoding adapter
-- Optional external generation providers
-- Retry, deduplication, and failure reporting
+- [ ] Configure and externally verify the DANIK text-only handoff; confirm `sent` plus Telegram message ID on one controlled test.
+- [ ] Design and accept a separate versioned DANIK media contract before enabling Telegram photo/video delivery.
+- [ ] Configure an external image/video generation provider only after provider selection, budget and content-rights review; the generation registry is empty by default.
+- [x] Retry, deduplication, and ambiguous-outcome quarantine in the dispatcher; provider-specific acceptance remains separate.
 
-Exit criteria: produce a draft and media asset locally; external publishing remains gated and auditable.
+Exit criteria: produce a draft and render owner-provided source footage locally; external publishing remains gated and auditable. KHERADVAR does not claim prompt-to-video generation until a provider is configured and tested.
 
 ## Phase 4 — Agents, workflows, and plugins
 - [x] Bounded model-driven orchestration primitive and authenticated Agent API (synchronous; not a durable job)

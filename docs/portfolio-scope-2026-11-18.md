@@ -10,7 +10,7 @@
 - `MR_SIAVASH_EL_IR_BOT`
 - `MR_SIAVASH_IR_H_BOT`
 
-These repositories remain discovery-only unless explicitly activated. PostZen publishing is a separate automation and is not part of repository maintenance.
+These repositories remain discovery-only unless explicitly activated. Third-party social publishing automation is outside repository maintenance and remains disabled unless separately reviewed.
 
 ## Release boundaries
 - No Production deployment, DNS, secret, permission, payment, or D1 mutation is authorized by this document.

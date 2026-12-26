@@ -137,7 +137,7 @@ class InstagramGraphImageAdapter:
 
 
 def configured_publish_adapters(settings: Settings | None = None) -> dict[str, Any]:
-    """Return explicitly configured publishers; Telegram delivery belongs to DANIK."""
+    """Return explicitly configured publishers; Telegram delivery uses DANIK only."""
     config = settings or get_settings()
     adapters: dict[str, Any] = {}
     if (
@@ -153,5 +153,19 @@ def configured_publish_adapters(settings: Settings | None = None) -> dict[str, A
             config.instagram_access_token.get_secret_value(),
             config.instagram_user_id,
             config.instagram_graph_api_version,
+        )
+    if (
+        config.danik_publish_enabled
+        and config.danik_publish_base_url
+        and config.danik_publish_secret is not None
+    ):
+        from mrhub.content.danik import DanikPublishQueueAdapter
+
+        adapters["telegram"] = DanikPublishQueueAdapter(
+            config.danik_publish_secret.get_secret_value(),
+            config.danik_publish_base_url,
+            timeout_seconds=config.danik_publish_timeout_seconds,
+            poll_interval_seconds=config.danik_publish_poll_interval_seconds,
+            wait_timeout_seconds=config.danik_publish_wait_timeout_seconds,
         )
     return adapters

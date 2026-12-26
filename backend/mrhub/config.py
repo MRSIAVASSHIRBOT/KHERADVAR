@@ -45,6 +45,12 @@ class Settings(BaseSettings):
     instagram_access_token: SecretStr | None = None
     instagram_user_id: str | None = None
     instagram_graph_api_version: str | None = None
+    danik_publish_enabled: bool = False
+    danik_publish_base_url: str | None = None
+    danik_publish_secret: SecretStr | None = None
+    danik_publish_timeout_seconds: float = Field(default=10.0, ge=1.0, le=30.0)
+    danik_publish_poll_interval_seconds: float = Field(default=2.0, ge=0.1, le=10.0)
+    danik_publish_wait_timeout_seconds: float = Field(default=75.0, ge=5.0, le=120.0)
     public_media_base_url: str | None = None
     public_media_signing_key: SecretStr | None = None
     assistant_gateway_enabled: bool = False
