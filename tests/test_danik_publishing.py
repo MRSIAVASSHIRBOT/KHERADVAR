@@ -92,7 +92,11 @@ def test_delivery_unknown_is_quarantined_without_reposting():
             posts.append(payload)
             return httpx.Response(
                 202,
-                json={"ok": True, "request_id": payload["request_id"], "status": "pending"},
+                json={
+                    "ok": True,
+                    "request_id": payload["request_id"],
+                    "status": "pending",
+                },
             )
         return httpx.Response(
             200,
@@ -137,7 +141,11 @@ def test_pending_timeout_checks_status_only_and_never_reposts(monkeypatch):
             posts.append(payload)
             return httpx.Response(
                 202,
-                json={"ok": True, "request_id": payload["request_id"], "status": "pending"},
+                json={
+                    "ok": True,
+                    "request_id": payload["request_id"],
+                    "status": "pending",
+                },
             )
         reads.append(request.url.path)
         return httpx.Response(
