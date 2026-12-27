@@ -1,5 +1,5 @@
 import json
-from uuid import NAMESPACE_URL, uuid5
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 import httpx
 import pytest
@@ -328,9 +328,11 @@ def test_media_publish_rejects_local_paths_and_arbitrary_urls_before_network(mon
 
     adapter, client = make_adapter(handler)
     try:
+        unsafe = media_draft()
+        unsafe["media_asset"]["path"] = "/private/file.png"
         with pytest.raises(PermanentPublishError):
             adapter.publish(
-                media_draft(**{"path": "/private/file.png"}),
+                unsafe,
                 idempotency_key=IDEMPOTENCY_KEY,
             )
         with pytest.raises(PermanentPublishError):
