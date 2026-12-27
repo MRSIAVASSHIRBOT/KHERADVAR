@@ -31,10 +31,10 @@ dev = [
   "ruff>=0.6,<1.0",
   "pip-audit>=2.7,<3.0",
   "bandit==1.9.4",
-  "mcp==2.3.0",
+  "mcp==2.4.0",
 ]
 mcp = [
-  "mcp==2.3.0",
+  "mcp==2.4.0",
 ]
 
 [tool.setuptools.packages.find]
