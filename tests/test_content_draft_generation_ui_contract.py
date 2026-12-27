@@ -26,7 +26,8 @@ def test_local_content_generation_form_calls_only_the_draft_generation_endpoint(
     assert 'contentMetadata.fact_check_items' in script
     assert 'contentMetadata.source_notes' in script
     assert 'Array.isArray(contentMetadata.sections)' in script
-    assert 'typeof contentMetadata.summary === "string" ? contentMetadata.summary : draft.body' in script
+    assert 'structuredMetadataIsCurrent = contentMetadata.structure_status === "current"' in script
+    assert 'structuredMetadataIsCurrent && typeof contentMetadata.summary === "string"' in script
     assert "تولید پیش‌نویس با مدل محلی" in html
     assert 'api("/content/drafts/generate"' in script
     assert ".split(/\\r?\\n/)" in script
