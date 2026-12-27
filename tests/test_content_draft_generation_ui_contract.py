@@ -15,6 +15,9 @@ def test_local_content_generation_form_calls_only_the_draft_generation_endpoint(
     assert 'name="brief"' in html
     assert 'name="source_notes"' in html
     assert 'name="constraints"' in html
+    assert 'name="max_output_tokens"' in html
+    assert 'value="4096">مقالهٔ بلند' in html
+    assert 'max_output_tokens: Number(form.get("max_output_tokens") || 2048)' in script
     assert "تولید پیش‌نویس با مدل محلی" in html
     assert 'api("/content/drafts/generate"' in script
     assert ".split(/\\r?\\n/)" in script
