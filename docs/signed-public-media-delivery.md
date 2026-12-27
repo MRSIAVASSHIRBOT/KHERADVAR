@@ -5,7 +5,9 @@ requires a publicly reachable HTTPS URL, so the optional signed route is disable
 both settings below are supplied:
 
 - `MRH_PUBLIC_MEDIA_BASE_URL`: externally reachable HTTPS origin, for example
-  `https://media.example.org`. Do not use a loopback, LAN-only, or development hostname.
+  `https://media.example.org`. Use a canonical lowercase DNS hostname with no explicit port
+  or path prefix; DANIK v2 requires that exact host and route shape. Do not use a loopback,
+  LAN-only, or development hostname.
 - `MRH_PUBLIC_MEDIA_SIGNING_KEY`: random secret of at least 32 characters. Keep it out of
   source control and logs; rotate it if exposed.
 
