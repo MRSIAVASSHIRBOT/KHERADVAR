@@ -11,6 +11,8 @@
 
 ## Supported workflow
 
+The authenticated content editor now supports local-model text-draft generation for posts, captions, scripts, video briefs and long-form post text. Output length is bounded (up to 4,096 tokens), generated drafts remain private/unapproved, and sources are always marked unverified pending human fact-checking. This is text generation only; it does not create images or source video.
+
 1. Research a topic and record its sources, date, factual claims and confidence.
 2. Draft the long-form article or learning resource for FARASOO.
 3. Prepare companion social copy: caption, headline, call to action, hashtags and a short-form video script/storyboard.
