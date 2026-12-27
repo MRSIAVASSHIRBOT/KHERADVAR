@@ -1,6 +1,7 @@
 """Text and signed-media Telegram publishing through DANIK's authenticated queue."""
 from __future__ import annotations
 
+import re
 import time
 from urllib.parse import urlsplit
 from uuid import NAMESPACE_URL, UUID, uuid5
@@ -133,6 +134,7 @@ class DanikPublishQueueAdapter:
     def _receipt_or_terminal(payload: object, request_id: str) -> PublishReceipt | None:
         if (
             not isinstance(payload, dict)
+            or payload.get("ok") is not True
             or type(payload.get("contract_version")) is not int
             or payload.get("contract_version") != PUBLISH_CONTRACT_VERSION
             or payload.get("request_id") != request_id
@@ -284,24 +286,29 @@ class DanikPublishQueueAdapter:
         try:
             signed_url = sign_asset_url(asset_id)
             parsed = urlsplit(signed_url)
-            port = parsed.port
-            query = parsed.query.split("&")
+            hostname = parsed.hostname
+            query_match = re.fullmatch(
+                r"expires=([0-9]+)&signature=([0-9a-f]{64})",
+                parsed.query,
+            )
             if (
                 len(signed_url) > 2048
                 or parsed.scheme != "https"
-                or not parsed.hostname
+                or not hostname
+                or not re.fullmatch(
+                    r"(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}",
+                    hostname,
+                )
+                or parsed.netloc != hostname
                 or parsed.username is not None
                 or parsed.password is not None
                 or parsed.fragment
-                or port not in (None, 443)
                 or parsed.path != f"/public/media/{asset_id}"
-                or len(query) != 2
-                or not query[0].startswith("expires=")
-                or not query[1].startswith("signature=")
+                or query_match is None
             ):
                 raise ValueError("Signed media URL does not match the v2 route contract")
-            expires_raw = query[0].removeprefix("expires=")
-            signature = query[1].removeprefix("signature=")
+            expires_raw = query_match.group(1)
+            signature = query_match.group(2)
             expires = int(expires_raw)
             now = int(time.time())
             if (
