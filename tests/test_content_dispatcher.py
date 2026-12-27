@@ -241,6 +241,45 @@ def test_instagram_dispatcher_passes_short_lived_signed_media_url(monkeypatch):
 
 
 
+
+
+class InspectingTelegramMediaAdapter:
+    def __init__(self):
+        self.draft = None
+
+    def publish(self, draft: dict[str, object], *, idempotency_key: str) -> PublishReceipt:
+        self.draft = draft
+        assert idempotency_key
+        return PublishReceipt(provider_post_id="telegram-media-789")
+
+
+def test_telegram_dispatcher_passes_only_path_free_approved_media_metadata():
+    client = authenticated_client()
+    uploaded = client.post(
+        "/content/assets",
+        content=b"\x89PNG\r\n\x1a\n" + b"approved-test-image",
+        headers={"Content-Type": "image/png", "X-File-Name": "approved.png"},
+    )
+    assert uploaded.status_code == 201
+    asset_id = uploaded.json()["asset_id"]
+    schedule = _scheduled_due_post(client, platform="telegram", media_asset_id=asset_id)
+    adapter = InspectingTelegramMediaAdapter()
+    dispatcher = ContentScheduleDispatcher(
+        get_settings().database_path, adapters={"telegram": adapter}
+    )
+
+    result = dispatcher.run_once()
+
+    assert result == {"schedule_id": schedule["schedule_id"], "status": "published"}
+    assert adapter.draft is not None
+    descriptor = adapter.draft["media_asset"]
+    assert descriptor["asset_id"] == asset_id
+    assert descriptor["media_type"] == "image/png"
+    assert descriptor["file_size"] > 0
+    assert "path" not in descriptor
+    assert "storage_key" not in descriptor
+    assert "media_url" not in adapter.draft
+
 def test_signed_media_rejects_tampered_signature_before_asset_lookup(monkeypatch):
     import time
     from uuid import uuid4
