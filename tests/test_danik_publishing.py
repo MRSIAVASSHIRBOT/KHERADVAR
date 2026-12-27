@@ -48,6 +48,7 @@ def test_publish_waits_for_danik_sent_receipt_and_uses_stable_request_id():
                 202,
                 json={
                     "ok": True,
+                    "contract_version": 1,
                     "request_id": payload["request_id"],
                     "status": "pending",
                 },
@@ -58,6 +59,7 @@ def test_publish_waits_for_danik_sent_receipt_and_uses_stable_request_id():
             200,
             json={
                 "ok": True,
+                "contract_version": 1,
                 "request_id": request_id,
                 "status": "sent",
                 "telegram_message_id": 4321,
@@ -77,6 +79,7 @@ def test_publish_waits_for_danik_sent_receipt_and_uses_stable_request_id():
     assert receipt.provider_post_id == "4321"
     assert len(posts) == 1
     assert posts[0] == {
+        "contract_version": 1,
         "request_id": expected_id,
         "text": "عنوان\n\nمتن اصلی\n\n#هوش_مصنوعی #فناوری",
     }
@@ -102,6 +105,7 @@ def test_delivery_unknown_is_quarantined_without_reposting():
             200,
             json={
                 "ok": True,
+                "contract_version": 1,
                 "request_id": posts[0]["request_id"],
                 "status": "delivery_unknown",
             },
