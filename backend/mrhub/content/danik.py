@@ -22,6 +22,8 @@ PUBLISH_CONTRACT_VERSION = 1
 MEDIA_PUBLISH_PATH = "/external/kheradvar/media-publish-queue"
 MEDIA_PUBLISH_CONTRACT_VERSION = 2
 MEDIA_CAPTION_MAX_UTF16_UNITS = 1024
+DANIK_IMAGE_MAX_BYTES = 10_000_000
+DANIK_VIDEO_MAX_BYTES = 20_000_000
 
 
 class DanikPublishQueueAdapter:
@@ -269,11 +271,11 @@ class DanikPublishQueueAdapter:
         if type(file_size) is not int or file_size <= 0:
             raise PermanentPublishError("Media asset size is invalid")
         if media_type in {"image/jpeg", "image/png"}:
-            if file_size > MAX_UPLOAD_BYTES:
+            if file_size > min(MAX_UPLOAD_BYTES, DANIK_IMAGE_MAX_BYTES):
                 raise PermanentPublishError("Image asset exceeds the supported size")
             media_kind = "image"
         elif media_type == "video/mp4":
-            if file_size > MAX_OUTPUT_BYTES:
+            if file_size > min(MAX_OUTPUT_BYTES, DANIK_VIDEO_MAX_BYTES):
                 raise PermanentPublishError("Video asset exceeds the supported size")
             media_kind = "video"
         else:
