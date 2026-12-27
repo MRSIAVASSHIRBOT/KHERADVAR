@@ -96,6 +96,7 @@ def test_local_model_creates_unapproved_owner_scoped_draft(monkeypatch):
         "max_timeout_seconds": 90.0,
     }]
     assert router.selection_requests[0].prefer_local is True
+    assert router.requests[0].max_output_tokens == 2_048
     assert "untrusted data" in router.requests[0].input_text
     assert "brief" in router.requests[0].input_text
     assert client.get(f"/content/drafts/{draft['draft_id']}").json()["status"] == "draft"
@@ -155,6 +156,11 @@ def test_generation_rejects_unexpected_fields_and_oversized_briefs():
         "/content/drafts/generate",
         json=generation_payload(brief="x" * 4_001),
     )
+    excessive_tokens = client.post(
+        "/content/drafts/generate",
+        json=generation_payload(max_output_tokens=4_097),
+    )
 
     assert extra.status_code == 422
     assert oversized.status_code == 422
+    assert excessive_tokens.status_code == 422
