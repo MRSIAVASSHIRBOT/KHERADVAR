@@ -2609,24 +2609,30 @@
       const contentMetadata = draft.content_metadata && typeof draft.content_metadata === "object"
         ? draft.content_metadata
         : {};
-      const formatLabel = {
-        article: "مقاله ساختاریافته",
-        news: "خبر ساختاریافته",
-        standard: "متن استاندارد",
-      }[contentMetadata.content_format] || draft.content_type;
+      const structuredMetadataIsCurrent = contentMetadata.structure_status === "current"
+        && Array.isArray(contentMetadata.sections);
+      const formatLabel = structuredMetadataIsCurrent
+        ? ({
+          article: "مقاله ساختاریافته",
+          news: "خبر ساختاریافته",
+          standard: "متن استاندارد",
+        }[contentMetadata.content_format] || draft.content_type)
+        : draft.content_type;
       const card = recordCard(
         draft.title,
-        typeof contentMetadata.summary === "string" ? contentMetadata.summary : draft.body,
+        structuredMetadataIsCurrent && typeof contentMetadata.summary === "string"
+          ? contentMetadata.summary
+          : draft.body,
         `${draft.platform} · ${formatLabel} · ${draft.status} · نسخه ${draft.version}${draft.media_asset_id ? " · دارای رسانه" : ""}`
       );
-      if (Array.isArray(contentMetadata.sections)) {
+      if (structuredMetadataIsCurrent) {
         for (const section of contentMetadata.sections) {
           if (!section || typeof section !== "object") continue;
           card.append(element("h4", section.heading || "بخش بدون عنوان"));
           card.append(element("p", section.body || "", "muted"));
         }
       }
-      if (contentMetadata.seo && typeof contentMetadata.seo === "object") {
+      if (structuredMetadataIsCurrent && contentMetadata.seo && typeof contentMetadata.seo === "object") {
         card.append(element("small", "عنوان SEO: " + (contentMetadata.seo.title || "ثبت نشده")));
         card.append(element("small", "توضیح SEO: " + (contentMetadata.seo.description || "ثبت نشده")));
       }
