@@ -305,7 +305,7 @@ def test_media_publish_uses_separate_v2_contract_and_correlated_receipt(
         {
             "contract_version": 2,
             "request_id": expected_id,
-            "text": "عنوان\\n\\nمتن اصلی\\n\\n#هوش_مصنوعی #فناوری",
+            "text": "عنوان\n\nمتن اصلی\n\n#هوش_مصنوعی #فناوری",
             field: signed_url,
         }
     ]
