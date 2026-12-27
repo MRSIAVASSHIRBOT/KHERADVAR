@@ -20,7 +20,7 @@ All routes require the authenticated owner.
 
 ## Deduplication and approval
 
-- A SHA-256 content fingerprint is computed from platform, content type, normalized body, and normalized hashtags. The same owner cannot create or update a draft to duplicate an existing draft with the same fingerprint.
+- A SHA-256 content fingerprint is computed from platform, content type, normalized body, and normalized hashtags. Structured `article` and `news` drafts also include their format in the fingerprint, while standard/legacy draft fingerprints retain their historical shape. The same owner cannot create or update a draft to duplicate an existing draft with the same fingerprint.
 - A duplicate create/update returns HTTP 409. No content is overwritten silently.
 - Approval is an explicit state transition tied to the authenticated owner. Any content edit revokes approval and creates a new revision. Editing an article/news title or body marks its stored structure `stale_after_manual_edit`; its original SEO/section metadata is retained for review, not silently treated as synchronized.
 - Article/news source notes are persisted in the draft and each revision with status `owner_supplied_unverified`; they are not independently verified by the application. Generated claims are not treated as fact-checked: `fact_check_required=true`, `sources_verified=false`, and `fact_check_items` remain review guidance only.
