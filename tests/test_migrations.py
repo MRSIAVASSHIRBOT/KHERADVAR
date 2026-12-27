@@ -95,6 +95,9 @@ def test_fresh_database_applies_all_migrations_and_is_idempotent(tmp_path):
     }
     assert "media_asset_id" in draft_columns
     assert "media_asset_id" in version_columns
+    assert "content_metadata_json" in draft_columns
+    assert "content_metadata_json" in version_columns
+    assert MIGRATIONS[-1].version == 64
 
     workflow_columns = {
         row["name"] for row in connection.execute("PRAGMA table_info(workflow_runs)")
