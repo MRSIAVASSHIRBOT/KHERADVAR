@@ -66,6 +66,35 @@ def test_content_draft_dedup_approval_versioning_and_edit_revokes_approval() -> 
     assert by_version[2]["content_metadata"] == {}
 
 
+
+def test_article_metadata_is_marked_stale_when_content_type_changes():
+    client = authenticated_client()
+    repository = ContentDraftRepository(get_settings().database_path)
+    draft = repository.create(
+        "local-owner",
+        "local-owner",
+        platform="generic",
+        content_type="post_text",
+        title="Structured article",
+        body="Summary and two article sections.",
+        hashtags=[],
+        content_metadata={
+            "content_format": "article",
+            "structure_status": "current",
+            "sections": [{"heading": "Section", "body": "Body"}],
+        },
+    )
+
+    updated = client.patch(
+        f"/content/drafts/{draft['draft_id']}",
+        json={"content_type": "caption"},
+    )
+
+    assert updated.status_code == 200
+    assert updated.json()["content_type"] == "caption"
+    assert updated.json()["content_metadata"]["structure_status"] == "stale_after_manual_edit"
+
+
 def test_content_draft_deduplication_also_blocks_update_collisions() -> None:
     client = authenticated_client()
     first = client.post(
