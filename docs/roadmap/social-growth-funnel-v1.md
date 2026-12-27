@@ -26,7 +26,7 @@ The authenticated content editor now supports local-model text-draft generation 
 ## Telegram — DANIK only
 
 - Telegram delivery is exclusively owned by DANIK.
-- KHERADVAR's text-only queue adapter submits an authenticated request to DANIK and polls the read-only status endpoint.
+- KHERADVAR's text-only queue adapter submits an authenticated `contract_version: 1` request to DANIK and validates the versioned read-only status receipt.
 - The adapter is disabled by default and requires `MRH_DANIK_PUBLISH_ENABLED`, the approved Worker URL and a dedicated shared secret. DANIK must separately receive the matching `KHERADVAR_PUBLISH_SECRET`.
 - KHERADVAR reports success only when DANIK returns terminal `sent` plus a valid Telegram message ID.
 - A pending, expired, failed, unavailable or ambiguous status is not reported as success. An ambiguous request is quarantined; the adapter never automatically resubmits it.
