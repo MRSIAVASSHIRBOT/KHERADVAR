@@ -60,7 +60,7 @@ DANIK must validate the URL before queue insertion and again immediately before 
 - Do not attempt to validate the HMAC using a copied signing key. The KHERADVAR origin is the signature authority and validates the signature when DANIK fetches the URL.
 - Fetch with `redirect: "manual"`; reject every 3xx response. Never follow a redirect to another host.
 - Bound both declared Content-Length and streamed bytes. Enforce the stricter of the source-side configured maximum and DANIK's existing 10 MB image / 20 MB video limits.
-- Require exact allowed content types and inspect file signatures: JPEG/PNG for image; MP4 `ftyp` for video. Reject mismatches and truncated files.
+- Require exact allowed content types and inspect file signatures: JPEG/PNG for image; MP4 `ftyp` for video. Reject MIME/signature mismatches and payloads too short to contain the required file header.
 - Apply request timeout and cancel the stream immediately when the byte cap is exceeded.
 
 The origin's URL expiry must be checked again when DANIK downloads. The KHERADVAR dispatcher should mint the URL immediately before enqueueing, not when a draft is first created or scheduled.
@@ -72,13 +72,13 @@ The current KHERADVAR signed-media route supports JPEG, PNG, and MP4: its route 
 The repository migrations currently define `video_url` (0017) and `image_url` (0018), but do **not** define a persisted `contract_version` or immutable payload fingerprint. The deployment script verifies the media columns, not a contract-version column. Therefore implementation must add a new additive migration (0019) before any v2 handler can enqueue:
 
 - `contract_version INTEGER NOT NULL DEFAULT 1 CHECK (contract_version IN (1, 2))`; existing rows remain v1.
-- `payload_hash TEXT`; legacy rows may remain NULL, but every newly accepted v1/v2 request must persist a SHA-256 fingerprint of its canonical immutable request fields. v2 requests must never enqueue without it.
+- `payload_hash TEXT`; legacy and v1 rows may remain NULL so the v1 contract and existing idempotency behavior remain unchanged. Every v2 request must persist a SHA-256 fingerprint of its canonical immutable request fields. v2 requests must never enqueue without it.
 
-The fingerprint is essential: terminal processing clears caption and media URLs, so the queue cannot compare the original payload after delivery unless a non-reversible digest remains. For v2, calculate it over a canonical representation of version, mode, caption, media kind, and exact signed URL. On every duplicate request ID (including terminal rows), compare the stored fingerprint; return the existing state only for an exact match, otherwise return conflict. Keep the fingerprint after terminal cleanup; never log the URL or digest. Do not infer the contract version from whether a media URL is null.
+The fingerprint is essential for v2: terminal processing clears caption and media URLs, so the queue cannot compare the original payload after delivery unless a non-reversible digest remains. Calculate it over a canonical representation of version, mode, caption, media kind, and exact signed URL. On every v2 duplicate request ID (including terminal rows), compare the stored fingerprint; return the existing state only for an exact match, otherwise return conflict. Keep the fingerprint after terminal cleanup; never log the URL or digest. Do not infer the contract version from whether a media URL is null.
 
 The current queue processor branches on the presence of `video_url`/`image_url`, and its media URL validators allow ZSky hosts only. Implementation must branch first on the persisted integer `contract_version`: v1 retains the existing ZSky validation and behavior; v2 uses the dedicated exact KHERADVAR-host validator and its own strict payload rules. A v2 row with missing, invalid, or conflicting media metadata must fail closed rather than fall through to v1 processing.
 
-For duplicate request IDs, compare every immutable field: contract version, mode, caption text, image URL, and video URL. If any differ, return conflict. A matching request returns the existing queue state and must not create another send.
+For v2 duplicate request IDs, compare the persisted fingerprint of contract version, mode, caption, media kind, and exact signed URL—even after terminal payload cleanup. If any immutable field differs, return conflict. A matching request returns the existing queue state and must not create another send. Preserve v1's current idempotency behavior.
 
 Status responses must echo the persisted contract version and exact request ID. The KHERADVAR adapter must quarantine mismatched versions, mismatched IDs, malformed receipts, unknown statuses, and status lookup failures.
 
@@ -95,7 +95,7 @@ Media URLs and captions must be cleared from the queue row after terminal proces
 
 Introduce a separate media adapter or a carefully isolated extension of the existing adapter. Keep the v1 text serializer unchanged.
 
-The current dispatcher resolves an approved asset and adds a `media_asset` object containing a local filesystem `path` for non-Instagram platforms; it also retains `media_asset_id` in the draft. The v2 adapter must resolve the asset by its approved UUID through the repository and must construct a new allowlisted payload from safe fields only. It must not pass the existing `media_asset` object, `path`, or any caller-provided URL to the HTTP client. Prefer changing the dispatcher handoff to provide a path-free media descriptor for Telegram, while preserving local path usage only where a provider genuinely needs it.
+The current dispatcher resolves an approved asset and adds a `media_asset` object containing a local filesystem `path` for non-Instagram platforms; it also retains `media_asset_id` in the draft. For Telegram, the dispatcher must provide a path-free descriptor containing only the approved asset UUID, media type, filename, and file size. The adapter signs that UUID immediately before enqueueing and constructs a new allowlisted payload from safe fields only. It must not pass the existing local `path`, storage key, or any caller-provided URL to the HTTP client. Local paths may remain in provider-specific descriptors only where a provider genuinely needs them.
 
 The media adapter should:
 - Accept only `platform == "telegram"`.
@@ -116,7 +116,7 @@ If media metadata is missing, invalid, expired, or inaccessible, fail before net
 - v2 accepts exactly one image or video URL and rejects both/neither.
 - Exact hostname and exact path required; reject suffix tricks, ports, credentials, fragments, IP literals, encoded path tricks, and unknown query keys.
 - Reject expired/future-out-of-policy URLs, malformed UUIDs, malformed signatures, and oversized URLs.
-- Reject redirects, non-200 responses, unsupported MIME types, MIME/signature mismatches, truncated payloads, and oversized declared or streamed bodies.
+- Reject redirects, non-200 responses, unsupported MIME types, MIME/signature mismatches, too-short header payloads, and oversized declared or streamed bodies.
 - Verify 10 MB image and 20 MB video limits.
 - Verify idempotent duplicate request behavior and conflict on payload mismatch.
 - Verify only one queue claim can process an item.
