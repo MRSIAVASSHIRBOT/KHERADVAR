@@ -1,6 +1,6 @@
 # DANIK Media Publishing Contract v2 — Design RFC
 
-**Status:** Proposed; not implemented  
+**Status:** Implementation is in Draft PRs #354 (DANIK) and #753 (KHERADVAR); not merged or deployed  
 **Scope:** KHERADVAR → DANIK → Telegram image/video delivery  
 **Compatibility:** Contract v1 remains text-only and unchanged  
 **Production state:** No secrets, Worker variables, queue rows, or live publishing settings are changed by this RFC.
