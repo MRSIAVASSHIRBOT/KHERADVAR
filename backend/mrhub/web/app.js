@@ -4318,6 +4318,7 @@
           call_to_action: form.get("call_to_action"),
           constraints: lines("constraints"),
           source_notes: lines("source_notes"),
+          max_output_tokens: Number(form.get("max_output_tokens") || 2048),
         },
       });
       await loadContentDrafts();
