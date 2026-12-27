@@ -32,6 +32,7 @@ class ContentDraftRepository:
         body: str,
         hashtags: list[str],
         media_asset_id: str | None = None,
+        content_metadata: dict[str, object] | None = None,
     ) -> str:
         payload: dict[str, object] = {
             "platform": platform,
@@ -39,7 +40,10 @@ class ContentDraftRepository:
             "body": " ".join(body.split()),
             "hashtags": sorted(tag.strip().casefold() for tag in hashtags),
         }
-        # Preserve historical hashes for text-only drafts; bind media only when present.
+        content_format = (content_metadata or {}).get("content_format")
+        if content_format in {"article", "news"}:
+            payload["content_format"] = content_format
+        # Preserve historical hashes for standard text-only drafts; bind media only when present.
         if media_asset_id is not None:
             payload["media_asset_id"] = str(media_asset_id)
         canonical = json.dumps(
@@ -181,7 +185,9 @@ class ContentDraftRepository:
         media_asset_id = self._validate_media_asset(
             owner_user_id, platform, content_type, media_asset_id
         )
-        content_hash = self._hash(platform, content_type, body, hashtags, media_asset_id)
+        content_hash = self._hash(
+            platform, content_type, body, hashtags, media_asset_id, content_metadata
+        )
         draft_id = str(uuid4())
         now = self._now()
         record = {
@@ -297,6 +303,7 @@ class ContentDraftRepository:
                 str(current["body"]),
                 list(current["hashtags"]),
                 current["media_asset_id"],
+                current["content_metadata"],
             )
             current["version"] = int(row["version"]) + 1
             current["status"] = "draft"
