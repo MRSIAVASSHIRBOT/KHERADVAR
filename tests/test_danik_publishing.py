@@ -257,3 +257,27 @@ def test_adapter_rejects_unapproved_or_insecure_worker_urls():
         DanikPublishQueueAdapter(SECRET, "http://" + BASE_URL.removeprefix("https://"))
     with pytest.raises(ValueError):
         DanikPublishQueueAdapter(SECRET, "https://other.example")
+
+
+def test_adapter_quarantines_unsupported_contract_version():
+    def handler(request):
+        if request.method == "POST":
+            payload = json.loads(request.content)
+            return httpx.Response(
+                202,
+                json={
+                    "ok": True,
+                    "contract_version": 2,
+                    "request_id": payload["request_id"],
+                    "status": "pending",
+                },
+            )
+        return httpx.Response(404, json={"error": "request_not_found"})
+
+    adapter, client = make_adapter(handler)
+    try:
+        with pytest.raises(UnknownPublishOutcome):
+            adapter.publish(draft(), idempotency_key=IDEMPOTENCY_KEY)
+    finally:
+        adapter.close()
+        client.close()
