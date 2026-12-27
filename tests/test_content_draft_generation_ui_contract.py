@@ -23,6 +23,8 @@ def test_local_content_generation_form_calls_only_the_draft_generation_endpoint(
     assert 'content_format: form.get("content_type") === "post_text"' in script
     assert 'max_output_tokens: Number(form.get("max_output_tokens") || 2048)' in script
     assert 'structure_status === "stale_after_manual_edit"' in script
+    assert 'contentMetadata.fact_check_items' in script
+    assert 'contentMetadata.source_notes' in script
     assert "تولید پیش‌نویس با مدل محلی" in html
     assert 'api("/content/drafts/generate"' in script
     assert ".split(/\\r?\\n/)" in script
