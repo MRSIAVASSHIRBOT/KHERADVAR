@@ -281,3 +281,27 @@ def test_adapter_quarantines_unsupported_contract_version():
     finally:
         adapter.close()
         client.close()
+
+
+@pytest.mark.parametrize("invalid_version", [True, False, 1.0, "1", None])
+def test_adapter_quarantines_non_integer_contract_versions(invalid_version):
+    def handler(request):
+        payload = json.loads(request.content)
+        return httpx.Response(
+            202,
+            json={
+                "ok": True,
+                "contract_version": invalid_version,
+                "request_id": payload["request_id"],
+                "status": "sent",
+                "telegram_message_id": 4321,
+            },
+        )
+
+    adapter, client = make_adapter(handler)
+    try:
+        with pytest.raises(UnknownPublishOutcome):
+            adapter.publish(draft(), idempotency_key=IDEMPOTENCY_KEY)
+    finally:
+        adapter.close()
+        client.close()
