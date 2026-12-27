@@ -274,8 +274,9 @@ class ContentDraftRepository:
                 raise ValueError("Archived draft must be restored before editing")
             current = self._record(row)
             current.update(changes)
-            if ("title" in changes or "body" in changes) and isinstance(
-                current.get("content_metadata"), dict
+            if (
+                {"title", "body", "content_type"} & changes.keys()
+                and isinstance(current.get("content_metadata"), dict)
             ):
                 metadata = dict(current["content_metadata"])
                 if metadata.get("content_format") in {"article", "news"}:
