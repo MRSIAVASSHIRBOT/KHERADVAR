@@ -110,7 +110,7 @@ class ContentDraftGenerateRequest(BaseModel):
     call_to_action: str = Field(default="", max_length=300)
     constraints: list[str] = Field(default_factory=list, max_length=10)
     source_notes: list[str] = Field(default_factory=list, max_length=10)
-    max_output_tokens: int = Field(default=1_024, ge=128, le=2_048, strict=True)
+    max_output_tokens: int = Field(default=2_048, ge=256, le=4_096, strict=True)
     timeout_seconds: float = Field(default=90.0, ge=5.0, le=180.0)
 
     @field_validator("brief")
