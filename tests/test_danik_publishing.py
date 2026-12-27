@@ -335,6 +335,13 @@ def test_media_publish_rejects_local_paths_and_arbitrary_urls_before_network(mon
                 unsafe,
                 idempotency_key=IDEMPOTENCY_KEY,
             )
+        unsafe_top_level = media_draft()
+        unsafe_top_level["image_url"] = "https://attacker.example/file.png"
+        with pytest.raises(PermanentPublishError):
+            adapter.publish(
+                unsafe_top_level,
+                idempotency_key=IDEMPOTENCY_KEY,
+            )
         with pytest.raises(PermanentPublishError):
             adapter.publish(
                 draft(image_url="https://attacker.example/file.png"),
