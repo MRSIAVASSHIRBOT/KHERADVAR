@@ -95,6 +95,35 @@ def test_article_metadata_is_marked_stale_when_content_type_changes():
     assert updated.json()["content_metadata"]["structure_status"] == "stale_after_manual_edit"
 
 
+
+def test_article_and_news_formats_have_distinct_duplicate_fingerprints():
+    client = authenticated_client()
+    repository = ContentDraftRepository(get_settings().database_path)
+    common = {
+        "platform": "generic",
+        "content_type": "post_text",
+        "title": "Same rendered draft",
+        "body": "Same rendered body for both formats.",
+        "hashtags": ["#topic"],
+    }
+    article = repository.create(
+        "local-owner",
+        "local-owner",
+        **common,
+        content_metadata={"content_format": "article"},
+    )
+    news = repository.create(
+        "local-owner",
+        "local-owner",
+        **common,
+        content_metadata={"content_format": "news"},
+    )
+
+    assert article["content_hash"] != news["content_hash"]
+    assert client.get(f"/content/drafts/{article['draft_id']}").status_code == 200
+    assert client.get(f"/content/drafts/{news['draft_id']}").status_code == 200
+
+
 def test_content_draft_deduplication_also_blocks_update_collisions() -> None:
     client = authenticated_client()
     first = client.post(
