@@ -125,6 +125,7 @@ class DanikPublishQueueAdapter:
     def _receipt_or_terminal(payload: object, request_id: str) -> PublishReceipt | None:
         if (
             not isinstance(payload, dict)
+            or type(payload.get("contract_version")) is not int
             or payload.get("contract_version") != PUBLISH_CONTRACT_VERSION
             or payload.get("request_id") != request_id
         ):
