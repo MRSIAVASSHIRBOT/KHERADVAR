@@ -1,20 +1,20 @@
-"""Text-only Telegram publishing through DANIK's authenticated queue."""
+"""Text and signed-media Telegram publishing through DANIK's authenticated queue."""
 from __future__ import annotations
 
 import time
 from urllib.parse import urlsplit
 from uuid import NAMESPACE_URL, UUID, uuid5
 
-import httpx
 from fastapi import HTTPException
+import httpx
 
 from mrhub.api.routes.public_media import sign_asset_url
-from mrhub.media.repository import MAX_OUTPUT_BYTES, MAX_UPLOAD_BYTES
 from mrhub.content.dispatcher import (
     PermanentPublishError,
     PublishReceipt,
     UnknownPublishOutcome,
 )
+from mrhub.media.repository import MAX_OUTPUT_BYTES, MAX_UPLOAD_BYTES
 
 DANIK_WORKER_HOST = "mr-siavash-el-ir-bot.mrsiavashirbot.workers.dev"
 PUBLISH_PATH = "/external/kheradvar/publish-queue"
