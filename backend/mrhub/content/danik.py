@@ -15,6 +15,7 @@ from mrhub.content.dispatcher import (
 
 DANIK_WORKER_HOST = "mr-siavash-el-ir-bot.mrsiavashirbot.workers.dev"
 PUBLISH_PATH = "/external/kheradvar/publish-queue"
+PUBLISH_CONTRACT_VERSION = 1
 
 
 class DanikPublishQueueAdapter:
@@ -122,7 +123,12 @@ class DanikPublishQueueAdapter:
 
     @staticmethod
     def _receipt_or_terminal(payload: object, request_id: str) -> PublishReceipt | None:
-        if not isinstance(payload, dict) or payload.get("request_id") != request_id:
+        if (
+            not isinstance(payload, dict)
+            or type(payload.get("contract_version")) is not int
+            or payload.get("contract_version") != PUBLISH_CONTRACT_VERSION
+            or payload.get("request_id") != request_id
+        ):
             raise UnknownPublishOutcome(
                 "DANIK returned an uncorrelated publication status"
             )
@@ -202,7 +208,11 @@ class DanikPublishQueueAdapter:
             response = self._client.post(
                 f"{self._base_url}{PUBLISH_PATH}",
                 headers=self._headers,
-                json={"request_id": request_id, "text": text},
+                json={
+                    "contract_version": PUBLISH_CONTRACT_VERSION,
+                    "request_id": request_id,
+                    "text": text,
+                },
             )
         except httpx.HTTPError:
             # The request may have reached DANIK. Query its idempotent status only;

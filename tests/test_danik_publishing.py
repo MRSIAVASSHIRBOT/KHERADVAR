@@ -48,6 +48,7 @@ def test_publish_waits_for_danik_sent_receipt_and_uses_stable_request_id():
                 202,
                 json={
                     "ok": True,
+                    "contract_version": 1,
                     "request_id": payload["request_id"],
                     "status": "pending",
                 },
@@ -58,6 +59,7 @@ def test_publish_waits_for_danik_sent_receipt_and_uses_stable_request_id():
             200,
             json={
                 "ok": True,
+                "contract_version": 1,
                 "request_id": request_id,
                 "status": "sent",
                 "telegram_message_id": 4321,
@@ -77,6 +79,7 @@ def test_publish_waits_for_danik_sent_receipt_and_uses_stable_request_id():
     assert receipt.provider_post_id == "4321"
     assert len(posts) == 1
     assert posts[0] == {
+        "contract_version": 1,
         "request_id": expected_id,
         "text": "عنوان\n\nمتن اصلی\n\n#هوش_مصنوعی #فناوری",
     }
@@ -94,6 +97,7 @@ def test_delivery_unknown_is_quarantined_without_reposting():
                 202,
                 json={
                     "ok": True,
+                    "contract_version": 1,
                     "request_id": payload["request_id"],
                     "status": "pending",
                 },
@@ -102,6 +106,7 @@ def test_delivery_unknown_is_quarantined_without_reposting():
             200,
             json={
                 "ok": True,
+                "contract_version": 1,
                 "request_id": posts[0]["request_id"],
                 "status": "delivery_unknown",
             },
@@ -143,6 +148,7 @@ def test_pending_timeout_checks_status_only_and_never_reposts(monkeypatch):
                 202,
                 json={
                     "ok": True,
+                    "contract_version": 1,
                     "request_id": payload["request_id"],
                     "status": "pending",
                 },
@@ -152,6 +158,7 @@ def test_pending_timeout_checks_status_only_and_never_reposts(monkeypatch):
             200,
             json={
                 "ok": True,
+                "contract_version": 1,
                 "request_id": posts[0]["request_id"],
                 "status": "pending",
             },
@@ -250,3 +257,51 @@ def test_adapter_rejects_unapproved_or_insecure_worker_urls():
         DanikPublishQueueAdapter(SECRET, "http://" + BASE_URL.removeprefix("https://"))
     with pytest.raises(ValueError):
         DanikPublishQueueAdapter(SECRET, "https://other.example")
+
+
+def test_adapter_quarantines_unsupported_contract_version():
+    def handler(request):
+        if request.method == "POST":
+            payload = json.loads(request.content)
+            return httpx.Response(
+                202,
+                json={
+                    "ok": True,
+                    "contract_version": 2,
+                    "request_id": payload["request_id"],
+                    "status": "pending",
+                },
+            )
+        return httpx.Response(404, json={"error": "request_not_found"})
+
+    adapter, client = make_adapter(handler)
+    try:
+        with pytest.raises(UnknownPublishOutcome):
+            adapter.publish(draft(), idempotency_key=IDEMPOTENCY_KEY)
+    finally:
+        adapter.close()
+        client.close()
+
+
+@pytest.mark.parametrize("invalid_version", [True, False, 1.0, "1", None])
+def test_adapter_quarantines_non_integer_contract_versions(invalid_version):
+    def handler(request):
+        payload = json.loads(request.content)
+        return httpx.Response(
+            202,
+            json={
+                "ok": True,
+                "contract_version": invalid_version,
+                "request_id": payload["request_id"],
+                "status": "sent",
+                "telegram_message_id": 4321,
+            },
+        )
+
+    adapter, client = make_adapter(handler)
+    try:
+        with pytest.raises(UnknownPublishOutcome):
+            adapter.publish(draft(), idempotency_key=IDEMPOTENCY_KEY)
+    finally:
+        adapter.close()
+        client.close()
