@@ -187,5 +187,6 @@ def test_prompt_registry_endpoint_exposes_metadata_without_template_source():
         "gpi.work_order",
         "awi.execution_plan",
         "agent.orchestrator",
+        "content.draft",
     }
     assert all("source" not in item for item in body["templates"])

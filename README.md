@@ -84,15 +84,14 @@ These modules are subject to configured database, authentication and policy boun
 Tool access must remain explicit, least-privileged and auditable. A tool appearing in the registry does not mean its external credentials are configured or that it is authorized for every task.
 
 ### Content, media and video intelligence
-The repository includes content campaign/scheduling modules, media storage abstractions and a video-intelligence subsystem with components for:
-- Video metadata and frame extraction/analysis.
-- Scene detection and visual analysis.
-- Prompt generation from analysis.
-- Typed edit specifications and timeline drafts.
-- Generation/render job records and worker paths.
-- Output routing and bounded rendering preflight.
+The authenticated content workflow includes:
+- Owner-scoped text drafts, revisions, approval, scheduling and audit records.
+- Local-only AI text-draft generation from an owner brief for posts, long-form articles/news, captions, scripts and video briefs. Generated output remains unapproved and unpublished until owner review, and is explicitly marked as requiring fact-checking with unverified sources.
+- Telegram transport exclusively through DANIK; the current handoff is text-only and remains disabled until production secrets, edge rate limits and live acceptance are complete.
+- Instagram Graph API publishing adapters that still require owner credentials, scopes, public media hosting and a controlled real-account acceptance test.
+- Video analysis, storyboard and timeline planning, plus bounded FFmpeg rendering of owner-provided source footage.
 
-Actual generation or rendering depends on configured provider/runtime, available system resources, worker process and output storage. A pipeline or API route does not guarantee an external model provider is connected or that every video format can be processed.
+KHERADVAR does not train a large image/video model. AI image and prompt-to-video generation require a separately configured external provider; no image-generation provider or video-generation adapter is registered by default. A storyboard, prompt or render job is not proof that source footage was generated.
 
 ### Defensive security and diagnostics
 - Policy evaluation and tool-permission boundaries.
