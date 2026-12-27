@@ -201,7 +201,7 @@ class GeneratedArticleSection(BaseModel):
     @classmethod
     def normalize_section_text(cls, value: str) -> str:
         normalized = value.strip()
-        if not normalized or "\\x00" in normalized:
+        if not normalized or "\x00" in normalized:
             raise ValueError("Generated article section text is empty or invalid")
         return normalized
 
@@ -223,7 +223,7 @@ class GeneratedArticleDraft(BaseModel):
     @classmethod
     def normalize_article_text(cls, value: str) -> str:
         normalized = value.strip()
-        if not normalized or "\\x00" in normalized:
+        if not normalized or "\x00" in normalized:
             raise ValueError("Generated article text is empty or invalid")
         return normalized
 
@@ -231,7 +231,7 @@ class GeneratedArticleDraft(BaseModel):
     @classmethod
     def normalize_fact_check_items(cls, values: list[str]) -> list[str]:
         normalized = [value.strip() for value in values]
-        if any(not value or len(value) > 500 or "\\x00" in value for value in normalized):
+        if any(not value or len(value) > 500 or "\x00" in value for value in normalized):
             raise ValueError("Fact-check items must contain 1 to 500 valid characters")
         return normalized
 
@@ -239,15 +239,15 @@ class GeneratedArticleDraft(BaseModel):
     @classmethod
     def normalize_article_hashtags(cls, values: list[str]) -> list[str]:
         normalized = [value.strip() for value in values]
-        if any(not value or len(value) > 60 or "\\x00" in value for value in normalized):
+        if any(not value or len(value) > 60 or "\x00" in value for value in normalized):
             raise ValueError("Generated hashtags must contain 1 to 60 valid characters")
         return normalized
 
     @model_validator(mode="after")
     def enforce_body_limit(self) -> GeneratedArticleDraft:
-        assembled = "\\n\\n".join(
+        assembled = "\n\n".join(
             [self.summary]
-            + [f"## {section.heading}\\n\\n{section.body}" for section in self.sections]
+            + [f"## {section.heading}\n\n{section.body}" for section in self.sections]
         )
         if len(assembled) > 20_000:
             raise ValueError("Generated article body exceeds the storage limit")
@@ -255,9 +255,9 @@ class GeneratedArticleDraft(BaseModel):
 
 
 def _article_body(generated: GeneratedArticleDraft) -> str:
-    return "\\n\\n".join(
+    return "\n\n".join(
         [generated.summary]
-        + [f"## {section.heading}\\n\\n{section.body}" for section in generated.sections]
+        + [f"## {section.heading}\n\n{section.body}" for section in generated.sections]
     )
 
 
