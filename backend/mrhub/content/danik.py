@@ -142,6 +142,10 @@ class DanikPublishQueueAdapter:
                 "DANIK returned an uncorrelated publication status"
             )
         status = payload.get("status")
+        if not isinstance(status, str):
+            raise UnknownPublishOutcome(
+                "DANIK returned a media status with an invalid type"
+            )
         if status == "sent":
             raw_message_id = payload.get("telegram_message_id")
             try:
