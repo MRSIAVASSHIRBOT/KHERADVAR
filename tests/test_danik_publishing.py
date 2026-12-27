@@ -97,6 +97,7 @@ def test_delivery_unknown_is_quarantined_without_reposting():
                 202,
                 json={
                     "ok": True,
+                    "contract_version": 1,
                     "request_id": payload["request_id"],
                     "status": "pending",
                 },
@@ -147,6 +148,7 @@ def test_pending_timeout_checks_status_only_and_never_reposts(monkeypatch):
                 202,
                 json={
                     "ok": True,
+                    "contract_version": 1,
                     "request_id": payload["request_id"],
                     "status": "pending",
                 },
@@ -156,6 +158,7 @@ def test_pending_timeout_checks_status_only_and_never_reposts(monkeypatch):
             200,
             json={
                 "ok": True,
+                "contract_version": 1,
                 "request_id": posts[0]["request_id"],
                 "status": "pending",
             },
