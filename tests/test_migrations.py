@@ -4,8 +4,8 @@ from uuid import uuid4
 
 import pytest
 
-from mrhub.infrastructure.migrations import MIGRATIONS, MigrationError, SchemaMigrator
 import mrhub.infrastructure.migrations as migration_module
+from mrhub.infrastructure.migrations import MIGRATIONS, MigrationError, SchemaMigrator
 
 
 def connect(path):
