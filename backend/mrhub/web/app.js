@@ -2606,11 +2606,32 @@
   async function loadContentDrafts() {
     const response = await api("/content/drafts?limit=100");
     renderRecords("#content-draft-list", response.drafts, (draft) => {
+      const contentMetadata = draft.content_metadata && typeof draft.content_metadata === "object"
+        ? draft.content_metadata
+        : {};
+      const formatLabel = {
+        article: "مقاله ساختاریافته",
+        news: "خبر ساختاریافته",
+        standard: "متن استاندارد",
+      }[contentMetadata.content_format] || draft.content_type;
       const card = recordCard(
         draft.title,
         draft.body,
-        `${draft.platform} · ${draft.content_type} · ${draft.status} · نسخه ${draft.version}${draft.media_asset_id ? " · دارای رسانه" : ""}`
+        `${draft.platform} · ${formatLabel} · ${draft.status} · نسخه ${draft.version}${draft.media_asset_id ? " · دارای رسانه" : ""}`
       );
+      if (contentMetadata.seo && typeof contentMetadata.seo === "object") {
+        card.append(element("small", "عنوان SEO: " + (contentMetadata.seo.title || "ثبت نشده")));
+        card.append(element("small", "توضیح SEO: " + (contentMetadata.seo.description || "ثبت نشده")));
+      }
+      if (Array.isArray(contentMetadata.source_notes)) {
+        card.append(element("small",
+          "یادداشت منبع: " + contentMetadata.source_notes.length
+          + " مورد؛ راستی‌آزمایی مستقل انجام نشده است."
+        ));
+      }
+      if (contentMetadata.structure_status === "stale_after_manual_edit") {
+        card.append(element("small", "ساختار مقاله پس از ویرایش دستی نیازمند بازبینی است."));
+      }
       const actions = element("div", undefined, "button-row");
       if (["video_brief", "reel_script", "reel"].includes(draft.content_type)) {
         actions.append(actionButton("خروجی OpenMontage", async () => {
@@ -4295,6 +4316,17 @@
       .catch((error) => message("#resource-reply-message", error.message, "error"));
   });
 
+  const contentGenerationForm = $("#content-generation-form");
+  const contentTypeField = contentGenerationForm.elements.content_type;
+  const contentFormatField = contentGenerationForm.elements.content_format;
+  function syncContentFormatAvailability() {
+    const structuredAllowed = contentTypeField.value === "post_text";
+    contentFormatField.disabled = !structuredAllowed;
+    if (!structuredAllowed) contentFormatField.value = "standard";
+  }
+  contentTypeField.addEventListener("change", syncContentFormatAvailability);
+  syncContentFormatAvailability();
+
   $("#content-generation-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -4311,6 +4343,9 @@
         body: {
           platform: form.get("platform"),
           content_type: form.get("content_type"),
+          content_format: form.get("content_type") === "post_text"
+            ? String(form.get("content_format") || "standard")
+            : "standard",
           brief: form.get("brief"),
           language: form.get("language"),
           audience: form.get("audience"),
