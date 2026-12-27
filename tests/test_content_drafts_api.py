@@ -24,6 +24,7 @@ def test_content_draft_dedup_approval_versioning_and_edit_revokes_approval() -> 
     assert created.status_code == 201
     draft = created.json()
     assert draft["status"] == "draft"
+    assert draft["content_metadata"] == {}
     assert draft["version"] == 1
     assert draft["approved_at"] is None
 
@@ -61,6 +62,66 @@ def test_content_draft_dedup_approval_versioning_and_edit_revokes_approval() -> 
     by_version = {item["version_number"]: item for item in versions.json()["versions"]}
     assert "helps troubleshoot network failures" in by_version[1]["body"]
     assert "checking resolution" in by_version[2]["body"]
+    assert by_version[1]["content_metadata"] == {}
+    assert by_version[2]["content_metadata"] == {}
+
+
+
+def test_article_metadata_is_marked_stale_when_content_type_changes():
+    client = authenticated_client()
+    repository = ContentDraftRepository(get_settings().database_path)
+    draft = repository.create(
+        "local-owner",
+        "local-owner",
+        platform="generic",
+        content_type="post_text",
+        title="Structured article",
+        body="Summary and two article sections.",
+        hashtags=[],
+        content_metadata={
+            "content_format": "article",
+            "structure_status": "current",
+            "sections": [{"heading": "Section", "body": "Body"}],
+        },
+    )
+
+    updated = client.patch(
+        f"/content/drafts/{draft['draft_id']}",
+        json={"content_type": "caption"},
+    )
+
+    assert updated.status_code == 200
+    assert updated.json()["content_type"] == "caption"
+    assert updated.json()["content_metadata"]["structure_status"] == "stale_after_manual_edit"
+
+
+
+def test_article_and_news_formats_have_distinct_duplicate_fingerprints():
+    client = authenticated_client()
+    repository = ContentDraftRepository(get_settings().database_path)
+    common = {
+        "platform": "generic",
+        "content_type": "post_text",
+        "title": "Same rendered draft",
+        "body": "Same rendered body for both formats.",
+        "hashtags": ["#topic"],
+    }
+    article = repository.create(
+        "local-owner",
+        "local-owner",
+        **common,
+        content_metadata={"content_format": "article"},
+    )
+    news = repository.create(
+        "local-owner",
+        "local-owner",
+        **common,
+        content_metadata={"content_format": "news"},
+    )
+
+    assert article["content_hash"] != news["content_hash"]
+    assert client.get(f"/content/drafts/{article['draft_id']}").status_code == 200
+    assert client.get(f"/content/drafts/{news['draft_id']}").status_code == 200
 
 
 def test_content_draft_deduplication_also_blocks_update_collisions() -> None:

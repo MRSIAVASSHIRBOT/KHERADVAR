@@ -8,7 +8,7 @@ All routes require the authenticated owner.
 
 - `POST /content/drafts` — create a draft for `instagram`, `telegram`, or `generic`, with a content type, title, body, and hashtags.
 - `POST /content/drafts/generate` — generate one structured text draft from an owner brief using the configured local model only. It returns an unapproved draft and safe prompt/provider metadata; it never publishes. The response always marks fact-checking as required and sources as unverified, including when owner-provided source notes are present. Output length is bounded by `max_output_tokens` (256–4,096; default 2,048); the operator UI offers short, standard, and long-form presets. Larger outputs require more local inference time and memory.
-- Long-form articles and news are currently stored under the existing `post_text` content type; specify the desired format and include source notes in the brief. A separate typed article/news schema is not yet implemented.
+- Long-form articles and news use the existing `post_text` content type with an explicit `content_format` of `article` or `news`. Their strict local-model JSON contract stores a summary, 2–10 ordered sections, SEO title/description, fact-check review items, and owner-provided source notes as versioned metadata. The rendered body is Markdown; metadata remains separately available to the operator UI and revision API. Standard posts/captions/scripts retain the compact `title`, `body`, and `hashtags` output contract.
 - `GET /content/drafts?limit=50&status=draft` — list owned drafts. Status can be `draft`, `approved`, or `archived`.
 - `GET /content/drafts/{draft_id}` — read an owned draft.
 - `PATCH /content/drafts/{draft_id}` — edit content. Each successful edit increments the revision and automatically resets approval to `draft`.
@@ -20,9 +20,10 @@ All routes require the authenticated owner.
 
 ## Deduplication and approval
 
-- A SHA-256 content fingerprint is computed from platform, content type, normalized body, and normalized hashtags. The same owner cannot create or update a draft to duplicate an existing draft with the same fingerprint.
+- A SHA-256 content fingerprint is computed from platform, content type, normalized body, and normalized hashtags. Structured `article` and `news` drafts also include their format in the fingerprint, while standard/legacy draft fingerprints retain their historical shape. The same owner cannot create or update a draft to duplicate an existing draft with the same fingerprint.
 - A duplicate create/update returns HTTP 409. No content is overwritten silently.
-- Approval is an explicit state transition tied to the authenticated owner. Any content edit revokes approval and creates a new revision.
+- Approval is an explicit state transition tied to the authenticated owner. Any content edit revokes approval and creates a new revision. Editing an article/news title or body marks its stored structure `stale_after_manual_edit`; its original SEO/section metadata is retained for review, not silently treated as synchronized.
+- Article/news source notes are persisted in the draft and each revision with status `owner_supplied_unverified`; they are not independently verified by the application. Generated claims are not treated as fact-checked: `fact_check_required=true`, `sources_verified=false`, and `fact_check_items` remain review guidance only.
 - Audit records contain operation identifiers and reason codes, not draft text.
 - `approved` means the owner approved a stored draft. It does not authorize or trigger external publishing.
 

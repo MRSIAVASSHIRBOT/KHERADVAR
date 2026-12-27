@@ -32,6 +32,7 @@ class ContentDraftRepository:
         body: str,
         hashtags: list[str],
         media_asset_id: str | None = None,
+        content_metadata: dict[str, object] | None = None,
     ) -> str:
         payload: dict[str, object] = {
             "platform": platform,
@@ -39,7 +40,10 @@ class ContentDraftRepository:
             "body": " ".join(body.split()),
             "hashtags": sorted(tag.strip().casefold() for tag in hashtags),
         }
-        # Preserve historical hashes for text-only drafts; bind media only when present.
+        content_format = (content_metadata or {}).get("content_format")
+        if content_format in {"article", "news"}:
+            payload["content_format"] = content_format
+        # Preserve historical hashes for standard text-only drafts; bind media only when present.
         if media_asset_id is not None:
             payload["media_asset_id"] = str(media_asset_id)
         canonical = json.dumps(
@@ -60,6 +64,7 @@ class ContentDraftRepository:
             "title": row["title"],
             "body": row["body"],
             "hashtags": json.loads(row["hashtags_json"]),
+            "content_metadata": json.loads(row["content_metadata_json"] or "{}"),
             "media_asset_id": row["media_asset_id"],
             "status": row["status"],
             "content_hash": row["content_hash"],
@@ -124,8 +129,8 @@ class ContentDraftRepository:
             INSERT INTO content_draft_versions (
                 version_id, draft_id, owner_user_id, version_number, platform,
                 content_type, title, body, hashtags_json, content_hash, media_asset_id,
-                changed_by, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                content_metadata_json, changed_by, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 str(uuid4()),
@@ -139,6 +144,7 @@ class ContentDraftRepository:
                 json.dumps(record["hashtags"], ensure_ascii=False, separators=(",", ":")),
                 record["content_hash"],
                 record["media_asset_id"],
+                json.dumps(record["content_metadata"], ensure_ascii=False, sort_keys=True, separators=(",", ":")),
                 changed_by,
                 created_at,
             ),
@@ -165,14 +171,23 @@ class ContentDraftRepository:
         body: str,
         hashtags: list[str],
         media_asset_id: str | UUID | None = None,
+        content_metadata: dict[str, object] | None = None,
     ) -> dict[str, object]:
         title = title.strip()
         body = body.strip()
         hashtags = [tag.strip() for tag in hashtags]
+        content_metadata = dict(content_metadata or {})
+        content_metadata_json = json.dumps(
+            content_metadata, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        )
+        if len(content_metadata_json) > 65_536:
+            raise ValueError("Content metadata exceeds the storage limit")
         media_asset_id = self._validate_media_asset(
             owner_user_id, platform, content_type, media_asset_id
         )
-        content_hash = self._hash(platform, content_type, body, hashtags, media_asset_id)
+        content_hash = self._hash(
+            platform, content_type, body, hashtags, media_asset_id, content_metadata
+        )
         draft_id = str(uuid4())
         now = self._now()
         record = {
@@ -183,6 +198,7 @@ class ContentDraftRepository:
             "title": title,
             "body": body,
             "hashtags": hashtags,
+            "content_metadata": content_metadata,
             "media_asset_id": media_asset_id,
             "status": "draft",
             "content_hash": content_hash,
@@ -197,9 +213,9 @@ class ContentDraftRepository:
                 """
                 INSERT INTO content_drafts (
                     draft_id, owner_user_id, platform, content_type, title, body,
-                    hashtags_json, media_asset_id, status, content_hash, version, approved_by,
+                    hashtags_json, media_asset_id, content_metadata_json, status, content_hash, version, approved_by,
                     approved_at, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, 1, NULL, NULL, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, 1, NULL, NULL, ?, ?)
                 """,
                 (
                     draft_id,
@@ -210,6 +226,7 @@ class ContentDraftRepository:
                     body,
                     json.dumps(hashtags, ensure_ascii=False, separators=(",", ":")),
                     media_asset_id,
+                    content_metadata_json,
                     content_hash,
                     now,
                     now,
@@ -263,6 +280,14 @@ class ContentDraftRepository:
                 raise ValueError("Archived draft must be restored before editing")
             current = self._record(row)
             current.update(changes)
+            if (
+                {"title", "body", "content_type"} & changes.keys()
+                and isinstance(current.get("content_metadata"), dict)
+            ):
+                metadata = dict(current["content_metadata"])
+                if metadata.get("content_format") in {"article", "news"}:
+                    metadata["structure_status"] = "stale_after_manual_edit"
+                    current["content_metadata"] = metadata
             current["title"] = str(current["title"]).strip()
             current["body"] = str(current["body"]).strip()
             current["hashtags"] = [str(tag).strip() for tag in current["hashtags"]]
@@ -278,6 +303,7 @@ class ContentDraftRepository:
                 str(current["body"]),
                 list(current["hashtags"]),
                 current["media_asset_id"],
+                current["content_metadata"],
             )
             current["version"] = int(row["version"]) + 1
             current["status"] = "draft"
@@ -288,7 +314,7 @@ class ContentDraftRepository:
                 """
                 UPDATE content_drafts
                 SET platform = ?, content_type = ?, title = ?, body = ?, hashtags_json = ?,
-                    media_asset_id = ?, status = 'draft', content_hash = ?, version = ?, approved_by = NULL,
+                    media_asset_id = ?, content_metadata_json = ?, status = 'draft', content_hash = ?, version = ?, approved_by = NULL,
                     approved_at = NULL, updated_at = ?
                 WHERE draft_id = ? AND owner_user_id = ?
                 """,
@@ -299,6 +325,7 @@ class ContentDraftRepository:
                     current["body"],
                     json.dumps(current["hashtags"], ensure_ascii=False, separators=(",", ":")),
                     current["media_asset_id"],
+                    json.dumps(current["content_metadata"], ensure_ascii=False, sort_keys=True, separators=(",", ":")),
                     current["content_hash"],
                     current["version"],
                     current["updated_at"],
@@ -423,7 +450,7 @@ class ContentDraftRepository:
                 """
                 SELECT version_id, draft_id, owner_user_id, version_number, platform,
                        content_type, title, body, hashtags_json, content_hash, media_asset_id,
-                       changed_by, created_at
+                       content_metadata_json, changed_by, created_at
                 FROM content_draft_versions
                 WHERE draft_id = ? AND owner_user_id = ?
                 ORDER BY version_number DESC
@@ -440,6 +467,7 @@ class ContentDraftRepository:
                 "title": row["title"],
                 "body": row["body"],
                 "hashtags": json.loads(row["hashtags_json"]),
+                "content_metadata": json.loads(row["content_metadata_json"] or "{}"),
                 "media_asset_id": row["media_asset_id"],
                 "content_hash": row["content_hash"],
                 "changed_by": row["changed_by"],

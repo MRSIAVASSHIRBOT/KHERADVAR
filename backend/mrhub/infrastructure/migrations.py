@@ -1872,6 +1872,14 @@ MIGRATIONS = (
             "CREATE INDEX idx_website_gateway_completed_connector ON website_gateway_completed_requests(connector_id, completed_at)",
         ),
     ),
+    Migration.build(
+        64,
+        "versioned_structured_content_metadata",
+        (
+            "ALTER TABLE content_drafts ADD COLUMN content_metadata_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(content_metadata_json))",
+            "ALTER TABLE content_draft_versions ADD COLUMN content_metadata_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(content_metadata_json))",
+        ),
+    ),
 )
 
 

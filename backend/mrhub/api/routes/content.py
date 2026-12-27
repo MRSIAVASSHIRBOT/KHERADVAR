@@ -29,6 +29,7 @@ from mrhub.security.auth import AuthenticatedUser
 router = APIRouter(prefix="/content/drafts", tags=["content"], dependencies=[Depends(require_user)])
 Platform = Literal["instagram", "telegram", "generic"]
 ContentType = Literal["caption", "script", "reel_script", "reel", "post_text", "video_brief"]
+ContentFormat = Literal["standard", "article", "news"]
 DraftStatus = Literal["draft", "approved", "archived"]
 
 
@@ -103,6 +104,7 @@ class ContentDraftGenerateRequest(BaseModel):
 
     platform: Platform
     content_type: ContentType
+    content_format: ContentFormat = "standard"
     brief: str = Field(min_length=10, max_length=4_000)
     language: str = Field(default="Persian", min_length=2, max_length=40)
     audience: str = Field(default="", max_length=300)
@@ -158,6 +160,8 @@ class ContentDraftGenerateRequest(BaseModel):
             raise ValueError(
                 "Reel media drafts require an uploaded asset; generate a reel_script instead"
             )
+        if self.content_format != "standard" and self.content_type != "post_text":
+            raise ValueError("Structured article/news formats require post_text content type")
         return self
 
 
@@ -185,6 +189,76 @@ class GeneratedContentDraft(BaseModel):
         if any(not value or len(value) > 60 or "\x00" in value for value in normalized):
             raise ValueError("Generated hashtags must contain 1 to 60 valid characters")
         return normalized
+
+
+class GeneratedArticleSection(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    heading: str = Field(min_length=1, max_length=160)
+    body: str = Field(min_length=1, max_length=6_000)
+
+    @field_validator("heading", "body")
+    @classmethod
+    def normalize_section_text(cls, value: str) -> str:
+        normalized = value.strip()
+        if not normalized or "\x00" in normalized:
+            raise ValueError("Generated article section text is empty or invalid")
+        return normalized
+
+
+class GeneratedArticleDraft(BaseModel):
+    """Strict structured output for article and news drafts."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=200)
+    summary: str = Field(min_length=1, max_length=2_000)
+    sections: list[GeneratedArticleSection] = Field(min_length=2, max_length=10)
+    seo_title: str = Field(min_length=1, max_length=200)
+    seo_description: str = Field(min_length=1, max_length=300)
+    fact_check_items: list[str] = Field(default_factory=list, max_length=20)
+    hashtags: list[str] = Field(default_factory=list, max_length=30)
+
+    @field_validator("title", "summary", "seo_title", "seo_description")
+    @classmethod
+    def normalize_article_text(cls, value: str) -> str:
+        normalized = value.strip()
+        if not normalized or "\x00" in normalized:
+            raise ValueError("Generated article text is empty or invalid")
+        return normalized
+
+    @field_validator("fact_check_items")
+    @classmethod
+    def normalize_fact_check_items(cls, values: list[str]) -> list[str]:
+        normalized = [value.strip() for value in values]
+        if any(not value or len(value) > 500 or "\x00" in value for value in normalized):
+            raise ValueError("Fact-check items must contain 1 to 500 valid characters")
+        return normalized
+
+    @field_validator("hashtags")
+    @classmethod
+    def normalize_article_hashtags(cls, values: list[str]) -> list[str]:
+        normalized = [value.strip() for value in values]
+        if any(not value or len(value) > 60 or "\x00" in value for value in normalized):
+            raise ValueError("Generated hashtags must contain 1 to 60 valid characters")
+        return normalized
+
+    @model_validator(mode="after")
+    def enforce_body_limit(self) -> GeneratedArticleDraft:
+        assembled = "\n\n".join(
+            [self.summary]
+            + [f"## {section.heading}\n\n{section.body}" for section in self.sections]
+        )
+        if len(assembled) > 20_000:
+            raise ValueError("Generated article body exceeds the storage limit")
+        return self
+
+
+def _article_body(generated: GeneratedArticleDraft) -> str:
+    return "\n\n".join(
+        [generated.summary]
+        + [f"## {section.heading}\n\n{section.body}" for section in generated.sections]
+    )
 
 
 def _repository() -> ContentDraftRepository:
@@ -259,8 +333,12 @@ def generate_content_draft(
     brief_data = payload.model_dump(mode="json")
     brief_data.pop("max_output_tokens", None)
     brief_data.pop("timeout_seconds", None)
+    prompt_name = (
+        "content.draft" if payload.content_format == "standard"
+        else "content.article_draft"
+    )
     prompt = DEFAULT_PROMPT_REGISTRY.render(
-        "content.draft",
+        prompt_name,
         version=1,
         variables={
             "brief_json": json.dumps(
@@ -293,7 +371,41 @@ def generate_content_draft(
         ) from exc
 
     try:
-        generated = GeneratedContentDraft.model_validate_json(response.output_text)
+        if payload.content_format == "standard":
+            generated = GeneratedContentDraft.model_validate_json(response.output_text)
+            draft_title = generated.title
+            draft_body = generated.body
+            draft_hashtags = generated.hashtags
+            content_metadata: dict[str, object] = {
+                "content_format": "standard",
+                "source_notes": payload.source_notes,
+                "source_notes_status": "owner_supplied_unverified",
+                "fact_check_required": True,
+                "sources_verified": False,
+            }
+        else:
+            generated_article = GeneratedArticleDraft.model_validate_json(response.output_text)
+            draft_title = generated_article.title
+            draft_body = _article_body(generated_article)
+            draft_hashtags = generated_article.hashtags
+            content_metadata = {
+                "content_format": payload.content_format,
+                "structure_status": "current",
+                "summary": generated_article.summary,
+                "sections": [
+                    section.model_dump(mode="json")
+                    for section in generated_article.sections
+                ],
+                "seo": {
+                    "title": generated_article.seo_title,
+                    "description": generated_article.seo_description,
+                },
+                "fact_check_items": generated_article.fact_check_items,
+                "source_notes": payload.source_notes,
+                "source_notes_status": "owner_supplied_unverified",
+                "fact_check_required": True,
+                "sources_verified": False,
+            }
     except (ValidationError, ValueError) as exc:
         raise HTTPException(
             status_code=502, detail="content_generation_invalid_model_output"
@@ -306,9 +418,10 @@ def generate_content_draft(
             user.user_id,
             platform=payload.platform,
             content_type=payload.content_type,
-            title=generated.title,
-            body=generated.body,
-            hashtags=generated.hashtags,
+            title=draft_title,
+            body=draft_body,
+            hashtags=draft_hashtags,
+            content_metadata=content_metadata,
         )
     except sqlite3.IntegrityError as exc:
         duplicate = repository.find_duplicate(
@@ -316,8 +429,9 @@ def generate_content_draft(
             repository._hash(
                 payload.platform,
                 payload.content_type,
-                generated.body,
-                generated.hashtags,
+                draft_body,
+                draft_hashtags,
+                content_metadata=content_metadata,
             ),
         )
         if duplicate is not None:

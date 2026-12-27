@@ -65,7 +65,7 @@ Exit criteria: a conversation task can retrieve only authorized, in-scope contex
 
 ## Phase 3 — Content and media vertical
 - [x] Content brief, draft, review, and approval lifecycle
-- [x] Local-only AI text-draft generation for posts, captions, scripts, video briefs and long-form post text, with bounded output length and mandatory fact-check flags
+- [x] Local-only AI text-draft generation for posts, captions, scripts, video briefs, and structured article/news drafts with versioned sections, summary, SEO metadata, persisted unverified source notes, and mandatory fact-check flags
 - [x] Durable scheduled publishing jobs with explicit approval policy and worker-driven dispatch
 - [ ] Authenticated, text-only DANIK queue handoff (PR #746); disabled by default pending shared-secret provisioning, edge rate limits, deployment and live acceptance.
 - [ ] Provider-neutral Telegram image/video handoff through DANIK; no media handoff is currently supported by KHERADVAR.

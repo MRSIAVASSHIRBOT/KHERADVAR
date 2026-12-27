@@ -4,6 +4,7 @@ from uuid import uuid4
 
 import pytest
 
+import mrhub.infrastructure.migrations as migration_module
 from mrhub.infrastructure.migrations import MIGRATIONS, MigrationError, SchemaMigrator
 
 
@@ -95,6 +96,9 @@ def test_fresh_database_applies_all_migrations_and_is_idempotent(tmp_path):
     }
     assert "media_asset_id" in draft_columns
     assert "media_asset_id" in version_columns
+    assert "content_metadata_json" in draft_columns
+    assert "content_metadata_json" in version_columns
+    assert MIGRATIONS[-1].version == 64
 
     workflow_columns = {
         row["name"] for row in connection.execute("PRAGMA table_info(workflow_runs)")
@@ -1642,7 +1646,7 @@ def test_v61_creates_governed_ml_lab_registry_tables_and_owner_constraints(tmp_p
     current_version = connection.execute(
         "SELECT MAX(version) FROM schema_migrations"
     ).fetchone()[0]
-    assert current_version == 63
+    assert current_version == 64
 
     tables = {
         row["name"]
@@ -1672,4 +1676,96 @@ def test_v61_creates_governed_ml_lab_registry_tables_and_owner_constraints(tmp_p
     }
     assert {"ml_experiments", "ml_datasets"} <= experiment_fk_targets
 
+    connection.close()
+
+
+def test_structured_content_migration_preserves_existing_drafts_and_versions(
+    tmp_path, monkeypatch
+):
+    connection = connect(tmp_path / "content-metadata-upgrade.sqlite3")
+    monkeypatch.setattr(migration_module, "MIGRATIONS", MIGRATIONS[:-1])
+    assert SchemaMigrator(connection).migrate() == [
+        migration.version for migration in MIGRATIONS[:-1]
+    ]
+
+    now = "2026-12-27T00:00:00+00:00"
+    content_hash = "a" * 64
+    connection.execute(
+        "INSERT INTO auth_users (user_id, username, salt, password_hash, created_at) "
+        "VALUES (?, ?, ?, ?, ?)",
+        ("migration-owner", "migration-owner", "salt", "hash", now),
+    )
+    connection.execute(
+        """INSERT INTO content_drafts (
+            draft_id, owner_user_id, platform, content_type, title, body,
+            hashtags_json, status, content_hash, version, approved_by, approved_at,
+            created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?)""",
+        (
+            "draft-migration-preserve",
+            "migration-owner",
+            "generic",
+            "post_text",
+            "Legacy draft",
+            "Legacy body must remain intact.",
+            "[]",
+            "draft",
+            content_hash,
+            1,
+            now,
+            now,
+        ),
+    )
+    connection.execute(
+        """INSERT INTO content_draft_versions (
+            version_id, draft_id, owner_user_id, version_number, platform,
+            content_type, title, body, hashtags_json, content_hash,
+            changed_by, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        (
+            "version-migration-preserve",
+            "draft-migration-preserve",
+            "migration-owner",
+            1,
+            "generic",
+            "post_text",
+            "Legacy draft",
+            "Legacy body must remain intact.",
+            "[]",
+            content_hash,
+            "migration-owner",
+            now,
+        ),
+    )
+    connection.commit()
+
+    monkeypatch.setattr(migration_module, "MIGRATIONS", MIGRATIONS)
+    assert SchemaMigrator(connection).migrate() == [64]
+
+    draft = connection.execute(
+        "SELECT title, body, content_metadata_json FROM content_drafts "
+        "WHERE draft_id = ?",
+        ("draft-migration-preserve",),
+    ).fetchone()
+    version = connection.execute(
+        "SELECT title, body, content_metadata_json FROM content_draft_versions "
+        "WHERE version_id = ?",
+        ("version-migration-preserve",),
+    ).fetchone()
+    assert tuple(draft) == (
+        "Legacy draft",
+        "Legacy body must remain intact.",
+        "{}",
+    )
+    assert tuple(version) == (
+        "Legacy draft",
+        "Legacy body must remain intact.",
+        "{}",
+    )
+    with pytest.raises(sqlite3.IntegrityError):
+        connection.execute(
+            "UPDATE content_drafts SET content_metadata_json = ? WHERE draft_id = ?",
+            ("not-json", "draft-migration-preserve"),
+        )
+    assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
     connection.close()
