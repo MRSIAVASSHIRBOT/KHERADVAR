@@ -2628,6 +2628,15 @@
           "یادداشت منبع: " + contentMetadata.source_notes.length
           + " مورد؛ راستی‌آزمایی مستقل انجام نشده است."
         ));
+        for (const note of contentMetadata.source_notes) {
+          card.append(element("p", "یادداشت منبع: " + note, "muted"));
+        }
+      }
+      if (Array.isArray(contentMetadata.fact_check_items)) {
+        card.append(element("strong", "موارد نیازمند راستی‌آزمایی"));
+        for (const item of contentMetadata.fact_check_items) {
+          card.append(element("p", "• " + item, "muted"));
+        }
       }
       if (contentMetadata.structure_status === "stale_after_manual_edit") {
         card.append(element("small", "ساختار مقاله پس از ویرایش دستی نیازمند بازبینی است."));
