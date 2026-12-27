@@ -372,6 +372,38 @@ def test_media_publish_rejects_expired_or_malformed_signed_urls_before_network(m
     assert requests == []
 
 
+
+
+def test_media_publish_enforces_the_stricter_danik_receiver_size_limits(monkeypatch):
+    now = int(danik_module.time.time())
+    asset_id = "123e4567-e89b-42d3-a456-426614174000"
+    signed_url = (
+        "https://media.example.com/public/media/"
+        + asset_id
+        + "?expires="
+        + str(now + 600)
+        + "&signature="
+        + "a" * 64
+    )
+    monkeypatch.setattr(danik_module, "sign_asset_url", lambda _asset_id: signed_url)
+    requests = []
+    adapter, client = make_adapter(lambda request: requests.append(request) or httpx.Response(500))
+    try:
+        oversized_image = media_draft("image/png")
+        oversized_image["media_asset"]["file_size"] = danik_module.DANIK_IMAGE_MAX_BYTES + 1
+        with pytest.raises(PermanentPublishError):
+            adapter.publish(oversized_image, idempotency_key=IDEMPOTENCY_KEY)
+
+        oversized_video = media_draft("video/mp4")
+        oversized_video["media_asset"]["file_size"] = danik_module.DANIK_VIDEO_MAX_BYTES + 1
+        with pytest.raises(PermanentPublishError):
+            adapter.publish(oversized_video, idempotency_key=IDEMPOTENCY_KEY)
+    finally:
+        adapter.close()
+        client.close()
+    assert requests == []
+
+
 def test_ambiguous_media_post_uses_status_only_and_never_reposts(monkeypatch):
     now = int(danik_module.time.time())
     asset_id = "123e4567-e89b-42d3-a456-426614174000"
