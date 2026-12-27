@@ -5,8 +5,8 @@ import time
 from urllib.parse import urlsplit
 from uuid import NAMESPACE_URL, UUID, uuid5
 
-from fastapi import HTTPException
 import httpx
+from fastapi import HTTPException
 
 from mrhub.api.routes.public_media import sign_asset_url
 from mrhub.content.dispatcher import (
@@ -402,8 +402,8 @@ class DanikPublishQueueAdapter:
             "contract_version": MEDIA_PUBLISH_CONTRACT_VERSION,
             "request_id": request_id,
             "text": caption,
-            "image_url" if media_kind == "image" else "video_url": signed_url,
         }
+        payload["image_url" if media_kind == "image" else "video_url"] = signed_url
         try:
             response = self._client.post(
                 f"{self._base_url}{MEDIA_PUBLISH_PATH}",
