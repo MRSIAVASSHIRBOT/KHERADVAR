@@ -261,6 +261,9 @@ class DanikPublishQueueAdapter:
         if any(
             key in media_asset
             for key in ("path", "storage_key", "media_url", "image_url", "video_url")
+        ) or any(
+            key in draft
+            for key in ("path", "storage_key", "media_url", "image_url", "video_url")
         ):
             raise PermanentPublishError(
                 "Local paths and caller-supplied media URLs are not accepted"
