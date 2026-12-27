@@ -788,6 +788,13 @@
           <label class="field-wide">یادداشت‌ها و منابع (هر مورد در یک خط)
             <textarea name="source_notes" rows="2" maxlength="10000" placeholder="نکات یا اطلاعاتی که باید در محتوا لحاظ شوند."></textarea>
           </label>
+          <label>حجم خروجی
+            <select name="max_output_tokens">
+              <option value="1024">کوتاه · ۱۰۲۴ توکن</option>
+              <option value="2048" selected>معمولی · ۲۰۴۸ توکن</option>
+              <option value="4096">مقالهٔ بلند · ۴۰۹۶ توکن</option>
+            </select>
+          </label>
           <button class="button button-primary" type="submit">تولید پیش‌نویس با مدل محلی</button>
         </form>
         <p id="content-generation-message" class="message" role="status" aria-live="polite"></p>
