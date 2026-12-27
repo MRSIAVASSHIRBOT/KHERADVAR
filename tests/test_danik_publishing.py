@@ -441,6 +441,7 @@ def test_ambiguous_media_post_uses_status_only_and_never_reposts(monkeypatch):
 def test_media_receipt_requires_exact_version_request_id_and_integer_message_id():
     request_id = str(uuid5(NAMESPACE_URL, f"kheradvar-danik-media-publish:v2:{IDEMPOTENCY_KEY}"))
     good = {
+        "ok": True,
         "contract_version": 2,
         "request_id": request_id,
         "status": "sent",
