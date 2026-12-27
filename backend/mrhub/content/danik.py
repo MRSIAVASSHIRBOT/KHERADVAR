@@ -3,12 +3,13 @@ from __future__ import annotations
 
 import time
 from urllib.parse import urlsplit
-from uuid import NAMESPACE_URL, uuid5
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 import httpx
 from fastapi import HTTPException
 
 from mrhub.api.routes.public_media import sign_asset_url
+from mrhub.media.repository import MAX_OUTPUT_BYTES, MAX_UPLOAD_BYTES
 from mrhub.content.dispatcher import (
     PermanentPublishError,
     PublishReceipt,
