@@ -431,6 +431,7 @@ def generate_content_draft(
                 payload.content_type,
                 draft_body,
                 draft_hashtags,
+                content_metadata=content_metadata,
             ),
         )
         if duplicate is not None:
