@@ -226,6 +226,15 @@ class ContentScheduleDispatcher:
                         )
                     # The Graph API fetches the media itself; never pass a local path.
                     draft["media_url"] = sign_asset_url(str(asset["asset_id"]))
+                elif platform == "telegram":
+                    # DANIK receives only approved asset metadata. Never pass a local path,
+                    # storage key, or filesystem-derived URL across the service boundary.
+                    draft["media_asset"] = {
+                        "asset_id": str(asset["asset_id"]),
+                        "media_type": str(asset["media_type"]),
+                        "filename": str(asset["original_filename"]),
+                        "file_size": int(asset["file_size"]),
+                    }
                 else:
                     draft["media_asset"] = {
                         "media_type": str(asset["media_type"]),
