@@ -24,6 +24,7 @@ def test_content_draft_dedup_approval_versioning_and_edit_revokes_approval() -> 
     assert created.status_code == 201
     draft = created.json()
     assert draft["status"] == "draft"
+    assert draft["content_metadata"] == {}
     assert draft["version"] == 1
     assert draft["approved_at"] is None
 
@@ -61,6 +62,8 @@ def test_content_draft_dedup_approval_versioning_and_edit_revokes_approval() -> 
     by_version = {item["version_number"]: item for item in versions.json()["versions"]}
     assert "helps troubleshoot network failures" in by_version[1]["body"]
     assert "checking resolution" in by_version[2]["body"]
+    assert by_version[1]["content_metadata"] == {}
+    assert by_version[2]["content_metadata"] == {}
 
 
 def test_content_draft_deduplication_also_blocks_update_collisions() -> None:
