@@ -2616,9 +2616,16 @@
       }[contentMetadata.content_format] || draft.content_type;
       const card = recordCard(
         draft.title,
-        draft.body,
+        typeof contentMetadata.summary === "string" ? contentMetadata.summary : draft.body,
         `${draft.platform} · ${formatLabel} · ${draft.status} · نسخه ${draft.version}${draft.media_asset_id ? " · دارای رسانه" : ""}`
       );
+      if (Array.isArray(contentMetadata.sections)) {
+        for (const section of contentMetadata.sections) {
+          if (!section || typeof section !== "object") continue;
+          card.append(element("h4", section.heading || "بخش بدون عنوان"));
+          card.append(element("p", section.body || "", "muted"));
+        }
+      }
       if (contentMetadata.seo && typeof contentMetadata.seo === "object") {
         card.append(element("small", "عنوان SEO: " + (contentMetadata.seo.title || "ثبت نشده")));
         card.append(element("small", "توضیح SEO: " + (contentMetadata.seo.description || "ثبت نشده")));
