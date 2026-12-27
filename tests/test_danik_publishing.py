@@ -457,6 +457,7 @@ def test_media_receipt_requires_exact_version_request_id_and_integer_message_id(
         {**good, "request_id": str(UUID("123e4567-e89b-42d3-a456-426614174000"))},
         {**good, "telegram_message_id": True},
         {**good, "telegram_message_id": "4322"},
+        {**good, "status": []},
     ):
         with pytest.raises(UnknownPublishOutcome):
             DanikPublishQueueAdapter._media_receipt_or_terminal(changed, request_id)
