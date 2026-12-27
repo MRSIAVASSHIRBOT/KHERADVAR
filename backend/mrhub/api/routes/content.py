@@ -333,8 +333,12 @@ def generate_content_draft(
     brief_data = payload.model_dump(mode="json")
     brief_data.pop("max_output_tokens", None)
     brief_data.pop("timeout_seconds", None)
+    prompt_name = (
+        "content.draft" if payload.content_format == "standard"
+        else "content.article_draft"
+    )
     prompt = DEFAULT_PROMPT_REGISTRY.render(
-        "content.draft",
+        prompt_name,
         version=1,
         variables={
             "brief_json": json.dumps(
@@ -367,7 +371,41 @@ def generate_content_draft(
         ) from exc
 
     try:
-        generated = GeneratedContentDraft.model_validate_json(response.output_text)
+        if payload.content_format == "standard":
+            generated = GeneratedContentDraft.model_validate_json(response.output_text)
+            draft_title = generated.title
+            draft_body = generated.body
+            draft_hashtags = generated.hashtags
+            content_metadata: dict[str, object] = {
+                "content_format": "standard",
+                "source_notes": payload.source_notes,
+                "source_notes_status": "owner_supplied_unverified",
+                "fact_check_required": True,
+                "sources_verified": False,
+            }
+        else:
+            generated_article = GeneratedArticleDraft.model_validate_json(response.output_text)
+            draft_title = generated_article.title
+            draft_body = _article_body(generated_article)
+            draft_hashtags = generated_article.hashtags
+            content_metadata = {
+                "content_format": payload.content_format,
+                "structure_status": "current",
+                "summary": generated_article.summary,
+                "sections": [
+                    section.model_dump(mode="json")
+                    for section in generated_article.sections
+                ],
+                "seo": {
+                    "title": generated_article.seo_title,
+                    "description": generated_article.seo_description,
+                },
+                "fact_check_items": generated_article.fact_check_items,
+                "source_notes": payload.source_notes,
+                "source_notes_status": "owner_supplied_unverified",
+                "fact_check_required": True,
+                "sources_verified": False,
+            }
     except (ValidationError, ValueError) as exc:
         raise HTTPException(
             status_code=502, detail="content_generation_invalid_model_output"
@@ -380,9 +418,10 @@ def generate_content_draft(
             user.user_id,
             platform=payload.platform,
             content_type=payload.content_type,
-            title=generated.title,
-            body=generated.body,
-            hashtags=generated.hashtags,
+            title=draft_title,
+            body=draft_body,
+            hashtags=draft_hashtags,
+            content_metadata=content_metadata,
         )
     except sqlite3.IntegrityError as exc:
         duplicate = repository.find_duplicate(
@@ -390,8 +429,8 @@ def generate_content_draft(
             repository._hash(
                 payload.platform,
                 payload.content_type,
-                generated.body,
-                generated.hashtags,
+                draft_body,
+                draft_hashtags,
             ),
         )
         if duplicate is not None:
