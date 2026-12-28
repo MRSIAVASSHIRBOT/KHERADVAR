@@ -59,7 +59,7 @@ def _validate_json_depth(value: str, *, maximum: int = DEFAULT_MAX_JSON_DEPTH) -
         if in_string:
             if escaped:
                 escaped = False
-            elif character == "\\\\":
+            elif character == "\\":
                 escaped = True
             elif character == '"':
                 in_string = False
@@ -205,7 +205,7 @@ def inspect_jsonl(
                     raise DatasetInspectionError(
                         f"record at line {line_number} must be a non-empty JSON object"
                     )
-                record_digest = hashlib.sha256(raw_line.rstrip(b"\\r\\n")).digest()
+                record_digest = hashlib.sha256(raw_line.rstrip(b"\r\n")).digest()
                 if record_digest in seen_record_hashes:
                     duplicate_records += 1
                 else:
