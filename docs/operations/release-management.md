@@ -1,6 +1,6 @@
 # Release management and readiness
 
-This document defines the repeatable release process for MR_SIAVASH_HUB_AI.
+This document defines the repeatable release process for KHERADVAR.
 It is an operational policy and evidence ledger, not a claim that a release is
 currently ready.
 
