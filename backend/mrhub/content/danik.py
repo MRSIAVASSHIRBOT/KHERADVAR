@@ -144,7 +144,7 @@ class DanikPublishQueueAdapter:
         status = payload.get("status")
         if not isinstance(status, str):
             raise UnknownPublishOutcome(
-                "DANIK returned a media status with an invalid type"
+                "DANIK returned a publication status with an invalid type"
             )
         if status == "sent":
             raw_message_id = payload.get("telegram_message_id")
@@ -276,6 +276,8 @@ class DanikPublishQueueAdapter:
             raise PermanentPublishError("Media asset descriptor does not match its ID")
         media_type = media_asset.get("media_type")
         file_size = media_asset.get("file_size")
+        if not isinstance(media_type, str):
+            raise PermanentPublishError("Media asset type is invalid")
         if type(file_size) is not int or file_size <= 0:
             raise PermanentPublishError("Media asset size is invalid")
         if media_type in {"image/jpeg", "image/png"}:
