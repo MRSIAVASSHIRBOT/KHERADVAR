@@ -60,7 +60,16 @@ A draft implementation is isolated in [DANIK PR #355](https://github.com/MRSIAVA
 - Synthetic-only benchmark and parity tests are included.
 - A PR workflow targets Linux and Windows.
 
-The CI investigation has exposed and corrected several pre-compilation/build issues in sequence: (1) the initial run stopped at rustfmt differences; (2) after formatting passed, `maturin develop` failed because the hosted runner had no active virtualenv, so the workflow now builds a wheel with `maturin build` and installs it with pip; (3) the first actual native compile then found a missing `PyArray2` type import, which has been restored. The next Windows/Linux workflow run is queued. No native build or parity test has passed yet, and performance remains unmeasured.
+The CI investigation exposed and corrected several issues in sequence: (1) the initial run stopped at rustfmt differences; (2) after formatting passed, `maturin develop` required an active virtualenv, so the workflow switched to `maturin build` plus pip wheel installation; (3) the first native compile found a missing `PyArray2` type import, which was restored. The next Windows/Linux run then **successfully built and installed the extension on both platforms and passed the NumPy/Rust parity tests**.
+
+The first hosted-runner benchmark (10-second synthetic stereo signal, 48 kHz, 2 warm-ups and 7 measured iterations) reported:
+
+| Runner | NumPy p50 / p95 | Rust p50 / p95 | p50 speed-up |
+|---|---:|---:|---:|
+| Windows | 64.336 / 75.314 ms | 17.999 / 24.666 ms | 3.574x |
+| Linux | 45.153 / 46.146 ms | 22.683 / 23.205 ms | 1.991x |
+
+These are preliminary hosted-runner results, not target-device figures. The workflow has since been extended to 10 warm-ups and 30 measured iterations, and its artifacts now retain the platform wheels and `Cargo.lock`. That extended run is the next confirmation step. Peak memory has not yet been measured, so the Rust component remains an opt-in draft pilot and is not approved as the default or for production.
 
 **Decision:** Continue the isolated pilot only. Do not merge or enable it by default until the extension builds on supported targets, parity tests pass, benchmark results show repeatable improvement and the memory/resource profile is acceptable.
 
