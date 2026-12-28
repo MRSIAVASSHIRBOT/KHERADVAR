@@ -10,10 +10,10 @@
 | Role | Meaning |
 |---|---|
 | Owner | Ecosystem owner; final product, legal, cost and high-impact operational decision authority |
-| HUB | MR_SIAVASH_HUB_AI product maintainer |
-| EL_AI | MR_SIAVASH_EL_AI product maintainer |
-| EL_AGENT | MR_SIAVASH_EL_AGENT product maintainer |
-| Website | MR_SIAVASH_AI product maintainer |
+| KHERADVAR | KHERADVAR product maintainer |
+| DANIK | DANIK product maintainer |
+| SIA | SIA product maintainer |
+| FARASOO | FARASOO product maintainer |
 | Security Assurance | Independent reviewer/function operating across products; it does not own product features or approve its own findings |
 | Release Operator | Authorized operator for a specific environment and deployment; must be explicitly assigned for each release |
 
@@ -21,13 +21,13 @@ R = Responsible for doing the work; A = Accountable for the outcome; C = Consult
 
 ## 2. Capability ownership
 
-| Capability / decision | Owner | HUB | EL_AI | EL_AGENT | Website | Security Assurance |
+| Capability / decision | Owner | KHERADVAR | DANIK | SIA | FARASOO | Security Assurance |
 |---|---|---|---|---|---|---|
 | Ecosystem vision, mission, portfolio scope | A | R | C | C | C | C |
 | Central planning, GPI/AWI/CGI, decisions | I | A/R | C | C | I | C |
 | Shared private owner memory and workflow state | I | A/R | C | C | I | C |
 | Tool/skill registry and cross-project grants | I | A/R | C | C | I | C |
-| HUB API, worker, model and workflow runtime | I | A/R | C | C | I | C |
+| KHERADVAR API, worker, model and workflow runtime | I | A/R | C | C | I | C |
 | Telegram bot, Telegram identity and delivery | I | C | A/R | I | I | C |
 | Personal conversation and personalization | I | C | A/R | C | I | C |
 | Local Windows/Android runtime and device policy | I | C | C | A/R | I | C |
@@ -44,7 +44,7 @@ R = Responsible for doing the work; A = Accountable for the outcome; C = Consult
 | Live Telegram/device acceptance | A | C | R | R | I | C |
 | Backup/restore and incident response per product | I | A/R | A/R | A/R | A/R | C |
 
-* HUB coordinates shared interface policy and portfolio integration, but each producer/consumer remains responsible for its own contract implementation. A release operator must be explicitly named; no blanket cross-product production authority is implied.
+* KHERADVAR coordinates shared interface policy and portfolio integration, but each producer/consumer remains responsible for its own contract implementation. A release operator must be explicitly named; no blanket cross-product production authority is implied.
 
 ## 3. Decision rights
 
@@ -70,7 +70,7 @@ Security Assurance may block or require remediation for an evidenced trust-bound
 ## 4. Escalation and conflict resolution
 
 1. Resolve implementation conflicts within the affected product if ownership does not cross boundaries.
-2. Cross-product data, contract or identity conflict goes to HUB architecture coordination and affected maintainers.
+2. Cross-product data, contract or identity conflict goes to KHERADVAR architecture coordination and affected maintainers.
 3. Scope or product-authority conflict goes to the ecosystem owner and requires an ADR.
 4. Security-critical unresolved conflict blocks the affected release slice.
 5. Cost/legal/production decisions remain blocked until the relevant owner action is recorded.
@@ -87,10 +87,10 @@ The repository owner account used for the four canonical GitHub repositories is 
 | Role | Account-level assignment | Scope and limitation |
 |---|---|---|
 | Ecosystem Owner | @MRSIAVASSHIRBOT | Accountable for portfolio scope, strategy decisions, legal/IP/privacy decisions, cost approval and high-impact operational authorization |
-| HUB Product Maintainer | @MRSIAVASSHIRBOT | Primary maintainer for MR_SIAVASH_HUB_AI source and governance artifacts |
-| EL_AI Product Maintainer | @MRSIAVASSHIRBOT | Primary maintainer for MR_SIAVASH_EL_AI source and Telegram implementation |
-| EL_AGENT Product Maintainer | @MRSIAVASSHIRBOT | Primary maintainer for MR_SIAVASH_EL_AGENT source and local/device runtime |
-| Website Product Maintainer | @MRSIAVASSHIRBOT | Primary maintainer for MR_SIAVASH_AI source, public Gateway and website |
+| KHERADVAR Product Maintainer | @MRSIAVASSHIRBOT | Primary maintainer for KHERADVAR source and governance artifacts |
+| DANIK Product Maintainer | @MRSIAVASSHIRBOT | Primary maintainer for DANIK source and Telegram implementation |
+| SIA Product Maintainer | @MRSIAVASSHIRBOT | Primary maintainer for SIA source and local/device runtime |
+| FARASOO Product Maintainer | @MRSIAVASSHIRBOT | Primary maintainer for FARASOO source, public Gateway and website |
 | Primary Release Operator | @MRSIAVASSHIRBOT | Designated to prepare/operate owner-authorized releases only when the relevant provider/environment permission and current release approval are verified |
 | Independent Security Assurance | NOT ASSIGNED | Must be a reviewer/function independent from the implementation author; the ecosystem owner must not self-approve independent security findings |
 | Deputy Maintainers / Deputy Release Operators | NOT ASSIGNED | No second GitHub account or environment operator was verified during this audit |
@@ -99,7 +99,7 @@ This records the repository-owner identity as the accountable maintainer account
 
 ### 6.1 Repository review-control mapping
 
-- CODEOWNERS files are now present on all four main branches: HUB `.github/CODEOWNERS` scopes `.github/`, `backend/`, `docs/` and `tests/`; EL_AI, EL_AGENT and MR_SIAVASH_AI each declare `* @MRSIAVASSHIRBOT`.
+- CODEOWNERS files are now present on all four main branches: KHERADVAR `.github/CODEOWNERS` scopes `.github/`, `backend/`, `docs/` and `tests/`; DANIK, SIA and FARASOO each declare `* @MRSIAVASSHIRBOT`.
 - Read-back completed against the current main branches after PR merges; all four files route ownership to the repository maintainer account. This establishes review routing, not an independent reviewer.
 - A fresh post-merge GitHub metadata read still returned `protected=false` for all four default branches. CODEOWNERS alone does not enforce review or prevent direct pushes; the repository owner/admin must configure and read back branch rulesets and required checks. No branch-protection write operation is exposed in the active GitHub tool connection.
 - Until an independent reviewer is assigned and a ruleset is effective, high-risk security changes remain review-gated and cannot self-approve.
