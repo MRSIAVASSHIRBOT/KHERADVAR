@@ -122,14 +122,18 @@ def inspect_jsonl(
     if min(limits) < 1:
         raise DatasetInspectionError("inspection limits must be positive")
     if max_bytes > DEFAULT_MAX_BYTES or max_record_bytes > DEFAULT_MAX_RECORD_BYTES:
-        raise DatasetInspectionError("inspection byte limits cannot exceed the built-in safety caps")
+        raise DatasetInspectionError(
+            "inspection byte limits cannot exceed the built-in safety caps"
+        )
     if max_records > DEFAULT_MAX_RECORDS:
         raise DatasetInspectionError("record limit cannot exceed the built-in safety cap")
     if before.st_size > max_bytes:
         raise DatasetInspectionError(f"dataset exceeds the {max_bytes}-byte limit")
 
     if not isinstance(required_fields, (tuple, list)):
-        raise DatasetInspectionError("required fields must be a list or tuple of 1-128 character names")
+        raise DatasetInspectionError(
+            "required fields must be a list or tuple of 1-128 character names"
+        )
     if len(required_fields) > DEFAULT_MAX_REQUIRED_FIELDS:
         raise DatasetInspectionError(
             f"required field count cannot exceed {DEFAULT_MAX_REQUIRED_FIELDS}"
@@ -196,7 +200,9 @@ def inspect_jsonl(
                     )
                 except DatasetInspectionError:
                     raise
-                except (UnicodeDecodeError, json.JSONDecodeError, RecursionError, ValueError) as exc:
+                except (
+                    UnicodeDecodeError, json.JSONDecodeError, RecursionError, ValueError
+                ) as exc:
                     raise DatasetInspectionError(
                         f"invalid JSON at line {line_number}"
                     ) from exc
@@ -288,7 +294,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("dataset", type=Path, help="Path to a UTF-8 JSONL file")
     parser.add_argument(
-        "--required-field", action="append", default=[], help="Required JSON object field (repeatable)"
+        "--required-field",
+        action="append",
+        default=[],
+        help="Required JSON object field (repeatable)",
     )
     parser.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES)
     parser.add_argument("--max-record-bytes", type=int, default=DEFAULT_MAX_RECORD_BYTES)
