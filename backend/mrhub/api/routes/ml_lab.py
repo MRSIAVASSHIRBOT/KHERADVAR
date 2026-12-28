@@ -134,7 +134,7 @@ def _raise_repository_error(exc: Exception) -> None:
 def lab_status() -> dict[str, object]:
     """Describe implemented metadata capabilities without claiming training readiness."""
     return {
-        "owner": "MR_SIAVASH_HUB_AI",
+        "owner": "KHERADVAR",
         "phase_range": ["ML0", "ML17"],
         "metadata_registry": True,
         "dataset_raw_content_storage": False,
