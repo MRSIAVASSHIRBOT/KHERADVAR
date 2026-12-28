@@ -1,5 +1,4 @@
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 from uuid import UUID
 
 from client_helpers import authenticated_client
@@ -17,8 +16,12 @@ class CapturingMediaAdapter:
         self.draft = draft
         media = draft["media_asset"]
         assert isinstance(media, dict)
-        assert Path(str(media["path"])).is_file()
+        assert media["asset_id"] == draft["media_asset_id"]
         assert media["media_type"] == "image/png"
+        assert media["filename"] == "dispatch.png"
+        assert media["file_size"] > 0
+        assert not ({"path", "storage_key", "media_url", "image_url", "video_url"} & media.keys())
+        assert not ({"path", "storage_key", "media_url", "image_url", "video_url"} & draft.keys())
         assert idempotency_key
         return PublishReceipt(provider_post_id="media-provider-post-7")
 
