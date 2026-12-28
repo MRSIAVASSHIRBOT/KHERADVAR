@@ -47,9 +47,10 @@ def test_ml_lab_status_is_authenticated_and_does_not_claim_training_readiness():
     response = client.get("/ml-lab/status")
     assert response.status_code == 200
     body = response.json()
-    assert body["owner"] == "MR_SIAVASH_HUB_AI"
+    assert body["owner"] == "KHERADVAR"
     assert body["metadata_registry"] is True
     assert body["dataset_raw_content_storage"] is False
+    assert body["offline_jsonl_dataset_inspection"] is True
     assert body["training_execution_enabled"] is False
     assert body["model_downloads_enabled"] is False
     assert body["research_lab_readiness"] == "governed_metadata_foundation_only"
