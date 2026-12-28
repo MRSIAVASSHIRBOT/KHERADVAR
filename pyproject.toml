@@ -23,6 +23,7 @@ mrhub-db = "mrhub.operations.backup:main"
 mrhub-mcp = "mrhub.mcp_service:main"
 mrhub-provenance = "mrhub.trust_provenance:main"
 mrhub-source-inventory = "mrhub.source_inventory:main"
+mrhub-ml-dataset-inspect = "mrhub.ml_lab.dataset_pipeline:main"
 
 [project.optional-dependencies]
 dev = [
