@@ -46,6 +46,20 @@ def test_sign_asset_url_generates_expiring_hmac_url(monkeypatch):
     assert "signature=" in url
 
 
+def test_sign_asset_url_accepts_origin_root_slash(monkeypatch):
+    settings = Settings(
+        public_media_base_url="https://media.example.com/",
+        public_media_signing_key=SecretStr("s" * 40),
+    )
+    monkeypatch.setattr(public_media, "get_settings", lambda: settings)
+    url = public_media.sign_asset_url(
+        "123e4567-e89b-12d3-a456-426614174000",
+        now=1_800_000_000,
+    )
+    assert url.startswith("https://media.example.com/public/media/")
+    assert "//public" not in url
+
+
 def test_sign_asset_url_rejects_missing_signing_key(monkeypatch):
     settings = Settings(public_media_base_url="https://media.example.com")
     monkeypatch.setattr(public_media, "get_settings", lambda: settings)
@@ -158,7 +172,6 @@ def test_signed_route_rejects_mismatched_image_signature(monkeypatch, tmp_path: 
         "https://media.example.com:8443",
         "https://media.example.com:443",
         "https://media.example.com/public",
-        "https://media.example.com/",
         "https://MEDIA.example.com",
         "https://media.example.com.",
         "https://8.8.8.8",
