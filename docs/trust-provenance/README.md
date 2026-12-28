@@ -1,14 +1,14 @@
 # MR_SIAVASH TRUST & PROVENANCE
 
 **Program:** MR_SIAVASH TRUST & PROVENANCE  
-**Canonical governance home:** `MR_SIAVASH_HUB_AI`  
-**Portfolio:** HUB, EL_AI, EL_AGENT and MR_SIAVASH_AI  
+**Canonical governance home:** `KHERADVAR`  
+**Portfolio:** KHERADVAR, DANIK, SIA and FARASOO  
 **Baseline:** 2026-11-29  
 **Status:** Technical foundation in implementation; legal and owner decisions remain open.
 
 ## Authority and boundaries
 
-This is an independent, cross-cutting assurance program, not a fifth product or a new runtime owner. HUB hosts the canonical policy, registry schemas, evidence index and reusable signing/verification tools. Each product remains the source of truth for its own source code, commits, dependencies, builds, deployments, data and releases. The program records cross-product evidence; it does not transfer copyright or operational ownership to HUB.
+This is an independent, cross-cutting assurance program, not a fifth product or a new runtime owner. KHERADVAR hosts the canonical policy, registry schemas, evidence index and reusable signing/verification tools. Each product remains the source of truth for its own source code, commits, dependencies, builds, deployments, data and releases. The program records cross-product evidence; it does not transfer copyright or operational ownership to KHERADVAR.
 
 The accountable ecosystem owner retains approval of licensing, contributor terms, trademarks, official brand channels, distribution and production releases. A cryptographic signature proves that a particular key signed particular bytes; it does not by itself prove that the signer legally owns the work, that a license is compatible, or that the artifact is safe.
 
@@ -37,12 +37,12 @@ A phase is not complete because a document exists or a pull request is open. Com
 
 ## Quick start
 
-Install the HUB package in a Python 3.11+ environment. The existing `cryptography` dependency supplies Ed25519 support.
+Install the KHERADVAR package in a Python 3.11+ environment. The existing `cryptography` dependency supplies Ed25519 support.
 
 ```powershell
 python -m pip install -e .
 mrhub-provenance keygen --private-key "$HOME/.mrsiavash/keys/provenance-ed25519.pem" --public-key "$HOME/.mrsiavash/keys/provenance-ed25519.pub.pem"
-mrhub-provenance sign --artifact .\document.pdf --private-key "$HOME/.mrsiavash/keys/provenance-ed25519.pem" --output .\document.pdf.provenance.json --project MR_SIAVASH_HUB_AI --document-id DOC-2026-0001 --version 1.0.0 --source-reference "git:main@FULL_COMMIT_SHA"
+mrhub-provenance sign --artifact .\document.pdf --private-key "$HOME/.mrsiavash/keys/provenance-ed25519.pem" --output .\document.pdf.provenance.json --project KHERADVAR --document-id DOC-2026-0001 --version 1.0.0 --source-reference "git:main@FULL_COMMIT_SHA"
 mrhub-provenance verify --artifact .\document.pdf --signature .\document.pdf.provenance.json --public-key "$HOME/.mrsiavash/keys/provenance-ed25519.pub.pem"
 ```
 
@@ -50,4 +50,4 @@ The CLI prompts for the private-key passphrase without echoing it. Key files are
 
 ## Integration rule
 
-All products must publish their own `CITATION.cff`, identify a product maintainer through CODEOWNERS, preserve commit history, generate an SBOM for distributable artifacts, and attach build provenance to the exact artifact digest before a release is considered provenance-complete. These are staged gates: this initial HUB implementation does not retroactively attest previous builds or claim that the other products' artifacts are already attested.
+All products must publish their own `CITATION.cff`, identify a product maintainer through CODEOWNERS, preserve commit history, generate an SBOM for distributable artifacts, and attach build provenance to the exact artifact digest before a release is considered provenance-complete. These are staged gates: this initial KHERADVAR implementation does not retroactively attest previous builds or claim that the other products' artifacts are already attested.

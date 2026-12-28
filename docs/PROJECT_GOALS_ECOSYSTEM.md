@@ -1,7 +1,7 @@
 # Canonical Project Goals — MR_SIAVASH Ecosystem
 
-**Document role:** Canonical product-intent reference for the four connected MR_SIAVASH projects.  
-**Last reviewed:** 2026-11-27  
+**Document role:** Canonical product-intent reference for the four connected products in the MR_SIAVASH ecosystem.  
+**Last reviewed:** 2026-12-28  
 **Status:** Living goals and architecture direction; goals are not claims of implementation or production readiness. Current portfolio scope is governed by [ADR-0051](architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md); execution governance is tracked in [G0–G12](GOVERNANCE_PRODUCT_STRATEGY_G0_G12.md).
 
 This document records the long-term goals, responsibilities, boundaries, integration direction, priorities, and delivery principles. Repository code, CI, release records, and runtime evidence remain the sources of truth for what is actually implemented. If implementation status conflicts with this document, report the gap instead of changing the goal silently.
@@ -22,7 +22,7 @@ The ecosystem should progressively deliver:
 
 ## 2. Project ownership and goals
 
-### 2.1 MR_SIAVASH_HUB_AI — Central intelligence and orchestration hub
+### 2.1 KHERADVAR — Central intelligence and orchestration platform
 
 **Primary role:** Core platform, owner/private control plane, shared intelligence, and controlled orchestration.
 
@@ -32,7 +32,7 @@ Product goals:
 - Coordinate specialist domains such as developer assistance, discovery/research, content and media workflows, social/Telegram automation, and defensive/authorized security tools through contracts and shared infrastructure.
 - Provide controlled device-task and integration APIs where implemented, using paired identity, scopes, grants, policy checks, bounded actions, and verifiable outcomes.
 - Support local execution where feasible; external/remote providers must be explicitly configured and routed. Never silently fall back from local to cloud.
-- Be authoritative for private owner memory, private tasks, approvals, tool policy, audit, and Hub-controlled integration grants.
+- Be authoritative for private owner memory, private tasks, approvals, tool policy, audit, and KHERADVAR-controlled integration grants.
 
 Engineering principles:
 - Prefer a modular monolith and explicit internal module contracts until distributed architecture is justified.
@@ -41,9 +41,9 @@ Engineering principles:
 - Keep workloads observable, recoverable, testable, and cost-aware; prefer free/open-source options when suitable, while paid services remain explicitly opt-in.
 - Prohibit arbitrary/unbounded execution, credential theft, malware, unauthorized access, covert tracking, evasion, and unsafe security features.
 
-### 2.2 MR_SIAVASH_AI — Public website, digital identity, learning workspace, and public gateway
+### 2.2 FARASOO — Public website, digital identity, learning workspace, and public gateway
 
-**Primary role:** Public-facing digital identity and safe public services—not a private Hub mirror.
+**Primary role:** Public-facing digital identity and safe public services—not a private KHERADVAR mirror.
 
 Product goals:
 - Present the user's digital identity, portfolio, projects, tools, research/learning, evidence-backed work, and achievements clearly.
@@ -51,39 +51,39 @@ Product goals:
 - Offer accessible, polished modules, courses, references, tools, project case studies, and useful content.
 - Provide a public assistant/Gateway only for explicitly public knowledge and approved services; make data disclosure consent clear.
 - Integrate public GitHub/Telegram and other explicitly exposed services when contracts exist.
-- Evolve toward a safe administrator experience and operational tools (e.g. dashboard/CRM/support management) without exposing private Hub data or credentials.
+- Evolve toward a safe administrator experience and operational tools (e.g. dashboard/CRM/support management) without exposing private KHERADVAR data or credentials.
 - Preserve a deliberate visual identity and usability, including Persian RTL, accessibility, responsive behavior, and clear implemented-vs-planned status.
 
 Boundaries:
-- Static/public site metadata is not a live view of private Hub runtime.
-- No private Hub memory, owner context, credentials, or private task data is forwarded to the public Gateway.
+- Static/public site metadata is not a live view of private KHERADVAR runtime.
+- No private KHERADVAR memory, owner context, credentials, or private task data is forwarded to the public Gateway.
 - Public assistant calls must be limited to the current disclosed query/context and permitted public sources.
 
-### 2.3 MR_SIAVASH_EL_AI — Conversational/Telegram interface and personal assistant access
+### 2.3 DANIK — Conversational/Telegram interface and personal assistant access
 
-**Primary role:** User-facing conversation, Telegram transport, and carefully scoped access to Hub capabilities.
+**Primary role:** User-facing conversation, Telegram transport, and carefully scoped access to KHERADVAR capabilities.
 
 Product goals:
 - Provide a Persian-capable assistant interface with public and owner/private experiences kept separate.
 - Own Telegram transport, Telegram identity mapping, command routing, user-facing message delivery, and user experience.
 - Support task planning and dependency-aware task plans where available; communicate state accurately and recover safely from ambiguous requests/results.
-- Connect to private Hub services only through owner-initiated, identity-bound pairing and scoped authenticated API routes.
-- Use public MR_SIAVASH_AI Gateway only for public queries, with explicit opt-in and no private-context forwarding.
+- Connect to private KHERADVAR services only through owner-initiated, identity-bound pairing and scoped authenticated API routes.
+- Use public FARASOO Gateway only for public queries, with explicit opt-in and no private-context forwarding.
 - Preserve clear privacy, identity, permission, audit, and graceful-failure behavior.
 
 Boundaries:
-- Hub remains authoritative for private memory, tasks, agents, approvals, tool policy, and audit.
-- No shared database, browser-held Hub credential, public tunnel, implicit trust, or unrestricted Hub session.
+- KHERADVAR remains authoritative for private memory, tasks, agents, approvals, tool policy, and audit.
+- No shared database, browser-held KHERADVAR credential, public tunnel, implicit trust, or unrestricted KHERADVAR session.
 - Secrets stay in OS-backed credential storage or trusted backend; logs must not contain tokens, pairing secrets, user identifiers, message bodies, or raw provider payloads.
 - Live Telegram activation, webhook registration, and production deployment are separately controlled, verified operations.
 
-### 2.4 MR_SIAVASH_EL_AGENT — Independent Windows/Android personal agent
+### 2.4 SIA — Independent Windows/Android personal agent
 
 **Primary role:** Standalone device-side agent, local tools, local memory and scheduler, optional secure integrations.
 
 Product goals:
-- Build a useful, independent personal agent for Windows and Android that remains functional when Hub, internet, cloud, or other ecosystem services are unavailable.
-- Provide local runtime, settings, planning, memory, policy, scheduler, and bounded platform tools; local autonomy must not depend on Hub credentials.
+- Build a useful, independent personal agent for Windows and Android that remains functional when KHERADVAR, internet, cloud, or other ecosystem services are unavailable.
+- Provide local runtime, settings, planning, memory, policy, scheduler, and bounded platform tools; local autonomy must not depend on KHERADVAR credentials.
 - Support local-only, online-preferred, hybrid/automatic, and per-request local override modes through replaceable provider interfaces.
 - Add voice interaction progressively (local/offline first where practical, optional cloud with clear consent).
 - Support safe, typed actions such as approved app aliases, user-initiated screen capture with confirmation, bounded scheduling, reminders, device status, and approved browser destinations.
@@ -91,7 +91,7 @@ Product goals:
 - Provide a secure optional Agent Gateway topology for cross-device or cloud inference without embedding long-lived provider keys in clients.
 
 Boundaries:
-- Hub is an optional adapter for pairing, device registry, policy, task relay, and controlled synchronization—not the agent's mandatory runtime.
+- KHERADVAR is an optional adapter for pairing, device registry, policy, task relay, and controlled synchronization—not the agent's mandatory runtime.
 - Model output is untrusted proposal data. Deterministic policy authorizes actions.
 - Every action is typed, schema-validated, capability/scoped, bounded by time/resources, and auditable; sensitive or externally visible actions require explicit confirmation.
 - No arbitrary shell/scripts, arbitrary executable paths, unrestricted filesystem/network, hidden monitoring, automatic calls/messages, purchases, account changes, or unreviewed remote control.
@@ -101,11 +101,11 @@ Boundaries:
 
 | Producer / consumer | Intended relationship | Authority and boundary |
 |---|---|---|
-| Hub ↔ EL_AGENT | Optional pairing, device registry, scoped task relay, heartbeat/status, approved sync | Hub policies/grants authorize Hub-originated tasks; local agent keeps its own runtime, memory and policy |
-| Hub ↔ EL_AI | EL_AI asks for authorized private services via authenticated scoped APIs | Hub owns private state, task/policy/approval decisions and audit; EL_AI is transport/UI |
-| MR_SIAVASH_AI ↔ EL_AI | Public Gateway client for public queries | Only explicitly disclosed current request and permitted public context; never private Hub memory |
-| MR_SIAVASH_AI ↔ Hub | Future/optional public-to-Hub integration only through explicitly designed safe contracts | No direct database sharing or private runtime visibility; public site cannot become a private Hub proxy |
-| Hub ↔ shared ecosystem | Versioned API/event/task contracts and reusable services | Explicit auth, scopes, version compatibility, bounded payloads, audit, error handling and revocation |
+| KHERADVAR ↔ SIA | Optional pairing, device registry, scoped task relay, heartbeat/status, approved sync | KHERADVAR policies/grants authorize KHERADVAR-originated tasks; local agent keeps its own runtime, memory and policy |
+| KHERADVAR ↔ DANIK | DANIK asks for authorized private services via authenticated scoped APIs | KHERADVAR owns private state, task/policy/approval decisions and audit; DANIK is transport/UI |
+| FARASOO ↔ DANIK | Public Gateway client for public queries | Only explicitly disclosed current request and permitted public context; never private KHERADVAR memory |
+| FARASOO ↔ KHERADVAR | Future/optional public-to-KHERADVAR integration only through explicitly designed safe contracts | No direct database sharing or private runtime visibility; public site cannot become a private KHERADVAR proxy |
+| KHERADVAR ↔ shared ecosystem | Versioned API/event/task contracts and reusable services | Explicit auth, scopes, version compatibility, bounded payloads, audit, error handling and revocation |
 
 **Integration invariants:** No direct cross-project database access. No implicit trust based on network location or project identity. Prefer versioned contracts and adapters. Make connection state and data-sharing scopes visible. Disable/revoke integrations cleanly. Minimize transmitted data. Test failure, timeout, expiry, revocation, malformed responses, duplicate requests, and recovery paths.
 
@@ -123,11 +123,11 @@ Boundaries:
 
 Priorities may be reordered by fresh repository evidence, blockers, risk, and dependencies. Do not treat roadmap items as completed.
 
-1. **Hub stability and foundations:** close correctness/security/recovery gaps; strengthen contracts, workflows, tests, diagnostics, and developer/operator experience. Hub is the primary active development focus.
+1. **KHERADVAR stability and foundations:** close correctness/security/recovery gaps; strengthen contracts, workflows, tests, diagnostics, and developer/operator experience. KHERADVAR is the primary active development focus.
 2. **Agent standalone acceptance:** advance Windows and Android functionality, local/offline resilience, policy and action boundaries; resolve CI/base drift and complete device acceptance only on available real devices.
-3. **Secure Hub–Agent integration:** pairing, device identity, scoped grants, short-lived credentials/leases, task relay, expiry/revocation, bounded retries/idempotency, and verified result reporting; stage tests before any real device task.
-4. **EL_AI operational completion:** Telegram configuration/activation and end-to-end message acceptance, while keeping public/private access separate and live activation controlled.
-5. **Website and public Gateway:** improve digital identity, educational experience, accessibility, public service reliability, and evidence-backed integration status; keep public/private data boundaries explicit.
+3. **Secure KHERADVAR–Agent integration:** pairing, device identity, scoped grants, short-lived credentials/leases, task relay, expiry/revocation, bounded retries/idempotency, and verified result reporting; stage tests before any real device task.
+4. **DANIK operational completion:** Telegram configuration/activation and end-to-end message acceptance, while keeping public/private access separate and live activation controlled.
+5. **FARASOO and public Gateway:** improve digital identity, educational experience, accessibility, public service reliability, and evidence-backed integration status; keep public/private data boundaries explicit.
 6. **Ecosystem integration and lifecycle:** shared versioned contracts, observability, security checks, backups/recovery, integration testing, staged release, rollback, and ongoing maintenance across all four projects.
 
 ## 6. Operating rules for project maintenance
@@ -141,9 +141,9 @@ Priorities may be reordered by fresh repository evidence, blockers, risk, and de
 
 ## 7. Links to the repositories
 
-- [MR_SIAVASH_HUB_AI](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI)
-- [MR_SIAVASH_AI](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI)
-- [MR_SIAVASH_EL_AI](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI)
-- [MR_SIAVASH_EL_AGENT](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT)
+- [KHERADVAR](https://github.com/MRSIAVASSHIRBOT/KHERADVAR)
+- [FARASOO](https://github.com/MRSIAVASSHIRBOT/FARASOO)
+- [DANIK](https://github.com/MRSIAVASSHIRBOT/DANIK)
+- [SIA](https://github.com/MRSIAVASSHIRBOT/SIA)
 
 This file is the canonical **goal/ownership/integration reference**. Each repository's README, architecture, roadmap, status, security, and release documents remain responsible for local implementation detail and evidence.

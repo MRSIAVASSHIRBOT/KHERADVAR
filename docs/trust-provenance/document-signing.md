@@ -5,7 +5,7 @@ The initial signer creates a JSON sidecar next to the document. It records ecosy
 Example:
 
 ```powershell
-mrhub-provenance sign --artifact .\release-notes.pdf --private-key "$HOME/.mrsiavash/keys/provenance-ed25519.pem" --output .\release-notes.pdf.provenance.json --project MR_SIAVASH_HUB_AI --document-id DOC-2026-0001 --version 1.0.0 --source-reference "git:main@FULL_COMMIT_SHA"
+mrhub-provenance sign --artifact .\release-notes.pdf --private-key "$HOME/.mrsiavash/keys/provenance-ed25519.pem" --output .\release-notes.pdf.provenance.json --project KHERADVAR --document-id DOC-2026-0001 --version 1.0.0 --source-reference "git:main@FULL_COMMIT_SHA"
 mrhub-provenance verify --artifact .\release-notes.pdf --signature .\release-notes.pdf.provenance.json --public-key "$HOME/.mrsiavash/keys/provenance-ed25519.pub.pem"
 ```
 
