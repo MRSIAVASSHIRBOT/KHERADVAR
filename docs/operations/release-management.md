@@ -4,7 +4,7 @@ This document defines the repeatable release process for KHERADVAR.
 It is an operational policy and evidence ledger, not a claim that a release is
 currently ready.
 
-> Historical evidence is retained below for traceability. The dated superseding baselines later in this document take precedence wherever repository state has changed.
+ > Historical evidence is retained below for traceability. The dated superseding baselines later in this document take precedence wherever repository state has changed. Legacy GitHub URLs and package identifiers in those dated records are preserved as historical evidence; the current repository and product identity is KHERADVAR.
 
 ## Historical repository baseline reviewed on 2026-11-03
 
