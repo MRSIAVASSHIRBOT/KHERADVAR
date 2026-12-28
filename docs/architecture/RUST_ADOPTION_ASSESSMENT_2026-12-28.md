@@ -62,7 +62,7 @@ A draft implementation is isolated in [DANIK PR #355](https://github.com/MRSIAVA
 
 The CI investigation exposed and corrected several issues in sequence: (1) the initial run stopped at rustfmt differences; (2) after formatting passed, `maturin develop` required an active virtualenv, so the workflow switched to `maturin build` plus pip wheel installation; (3) the first native compile found a missing `PyArray2` type import, which was restored. The final Windows and Linux workflow run then **successfully built and installed the extension on both platforms and passed the NumPy/Rust parity tests**.
 
-The final hosted-runner run used 10 warm-ups and 30 measured iterations per backend, with a 10-second synthetic stereo signal at 48 kHz. A separate fresh child process per backend performed one warm-up render, then measured peak RSS during a steady-state render:
+The final hosted-runner run used 10 warm-ups and 30 measured iterations per backend, with a 10-second synthetic stereo signal at 48 kHz. A separate fresh child process per backend performed one warm-up render, then measured peak RSS during a steady-state render (parent polling at approximately 1 ms):
 
 | Runner | NumPy p50 / p95 | Rust p50 / p95 | p50 speed-up | p95 reduction |
 |---|---:|---:|---:|---:|
@@ -74,11 +74,9 @@ The final hosted-runner run used 10 warm-ups and 30 measured iterations per back
 | Windows | 50.00 MiB | 3.71 MiB | 92.6% |
 | Linux | 61.21 MiB | 1.75 MiB | 97.1% |
 
-Process CPU p50 was also lower in this run: 62.5 to 15.625 ms on Windows and 36.666 to 20.296 ms on Linux. Parity passed on both platforms with `rtol=2e-5` and `atol=2e-6`; output peaks matched. The suite also passed 24 additional mono/stereo edge cases spanning 8, 16, 44.1 and 48 kHz with silence, impulses and high-peak inputs. Windows and Linux wheel artifacts were generated. The `Cargo.lock` contents are identical; only line endings differ between platform archives (CRLF on Windows, LF on Linux). The LF lockfile is committed to the Rust sub-crate.
+Process CPU p50 was 62.5 to 15.625 ms on Windows and 36.666 to 20.296 ms on Linux. Parity passed on both platforms with `rtol=2e-5` and `atol=2e-6`; peak output values matched. The suite also passed 24 additional mono/stereo edge cases spanning 8, 16, 44.1 and 48 kHz with silence, impulses and high-peak inputs. Windows and Linux wheel artifacts were generated. The `Cargo.lock` contents are identical; only line endings differ between platform archives (CRLF on Windows, LF on Linux). The LF lockfile is committed to the Rust sub-crate.
 
 These are synthetic hosted-runner measurements, not user-device or real-file benchmarks. RSS is sampled at approximately 1 ms in isolated child processes and represents one steady-state render after warm-up; it is not a full application memory profile. Audio perceptual quality and owner-device behavior remain unverified. The Rust component remains opt-in and is not approved as the default or for production.
-
-
 
 **Decision:** Continue the isolated pilot only. Do not merge or enable it by default until the extension builds on supported targets, parity tests pass, benchmark results show repeatable improvement and the memory/resource profile is acceptable.
 
@@ -120,7 +118,7 @@ These are proposed criteria, not measured outcomes:
 ## Current execution state
 
 - **SIA PR #70:** draft; benchmark helper, audit and hosted-runner workflow are in the branch. The dedicated baseline workflow completed successfully and emitted Windows/Linux artifacts. The wider SIA CI encountered an existing dependency-audit finding for Pillow 13.0.0 (CVE-2026-137940) in the main-line dependency set; a separate pre-existing PR #69 addresses that dependency issue. This audit PR did not change production dependencies.
-- **DANIK PR #355:** draft; isolated Rust extension, opt-in adapter, expanded parity suite, synthetic timing/CPU/RSS benchmark, Windows/Linux wheels and committed Cargo.lock are in the branch. Current-head Rust build, parity, 30-iteration benchmark and isolated RSS measurements passed on both Windows and Linux. Repository CI and Workflow Security Audit also passed. No production default switch, merge or deployment has occurred.
+- **DANIK PR #355:** draft; isolated Rust extension, opt-in adapter, 24 additional edge-case parity tests, synthetic timing/CPU/RSS benchmark, Windows/Linux wheels and committed Cargo.lock are in the branch. Current-head Rust build, parity, 30-iteration benchmark and isolated RSS measurements passed on both Windows and Linux. Repository CI and Workflow Security Audit passed on the preceding current PR revision; the final memory warm-up adjustment was validated by the Rust pilot workflow. No production default switch, merge or deployment has occurred.nsion, opt-in adapter, expanded parity suite, synthetic timing/CPU/RSS benchmark, Windows/Linux wheels and committed Cargo.lock are in the branch. Current-head Rust build, parity, 30-iteration benchmark and isolated RSS measurements passed on both Windows and Linux. Repository CI and Workflow Security Audit also passed. No production default switch, merge or deployment has occurred.
 - **FARASOO:** source review only; no code or deployment changes.
 - **KHERADVAR:** this assessment document only; no runtime, dependency, database or deployment changes.
 
