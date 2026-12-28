@@ -225,7 +225,7 @@ PR #276 is merged. The Release & Update Manager records its merge and exact-head
 - External provider and social-account acceptance remain open. Video generation has no registered provider by default.
 - Scheduled development publisher credential isolation remains blocked by Issue #316; PR #315 remains Draft.
 - Repository branch protection remains unverified; the available integration cannot read the protection endpoint (403).
-- Cloudflare Hub gateway live staging acceptance remains open. The similarly named site gateway and preview Worker do not establish the required Hub gateway contract.
+- Cloudflare KHERADVAR gateway live staging acceptance remains open. The similarly named FARASOO site gateway and preview Worker do not establish the required KHERADVAR gateway contract.
 - GShop production credential/CORS remediation remains owner-dependent; no live Cloudflare resources were changed in this update.
 
 **Current release decision: NOT RELEASE-READY.** No tag, GitHub Release, package publication, or production deployment is created by this evidence update.
