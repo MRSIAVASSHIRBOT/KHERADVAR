@@ -184,7 +184,7 @@ def test_inspector_accepts_bounded_lower_limits(tmp_path):
 
 def test_cli_prints_metadata_only_json_and_returns_success(tmp_path, capsys):
     source = tmp_path / "private.jsonl"
-    source.write_text('{"prompt":"private prompt","completion":"private answer"}\\n', encoding="utf-8")
+    source.write_text('{"prompt":"private prompt","completion":"private answer"}\n', encoding="utf-8")
 
     result = main([str(source), "--required-field", "prompt", "--required-field", "completion"])
 
@@ -200,7 +200,7 @@ def test_cli_prints_metadata_only_json_and_returns_success(tmp_path, capsys):
 
 def test_cli_returns_domain_error_without_emitting_raw_record_content(tmp_path, capsys):
     source = tmp_path / "invalid.jsonl"
-    source.write_text('{"secret":"never emit this"}\\n', encoding="utf-8")
+    source.write_text('{"secret":"never emit this"}\n', encoding="utf-8")
 
     result = main([str(source), "--max-records", "0"])
 
