@@ -60,16 +60,20 @@ A draft implementation is isolated in [DANIK PR #355](https://github.com/MRSIAVA
 - Synthetic-only benchmark and parity tests are included.
 - A PR workflow targets Linux and Windows.
 
-The CI investigation exposed and corrected several issues in sequence: (1) the initial run stopped at rustfmt differences; (2) after formatting passed, `maturin develop` required an active virtualenv, so the workflow switched to `maturin build` plus pip wheel installation; (3) the first native compile found a missing `PyArray2` type import, which was restored. The next Windows/Linux run then **successfully built and installed the extension on both platforms and passed the NumPy/Rust parity tests**.
+The CI investigation exposed and corrected several issues in sequence: (1) the initial run stopped at rustfmt differences; (2) after formatting passed, `maturin develop` required an active virtualenv, so the workflow switched to `maturin build` plus pip wheel installation; (3) the first native compile found a missing `PyArray2` type import, which was restored. The final Windows and Linux workflow run then **successfully built and installed the extension on both platforms and passed the NumPy/Rust parity tests**.
 
-The first hosted-runner benchmark (10-second synthetic stereo signal, 48 kHz, 2 warm-ups and 7 measured iterations) reported:
+The final matched hosted-runner benchmark used 10 warm-ups and 30 measured iterations per backend, with a 10-second synthetic stereo signal at 48 kHz:
 
-| Runner | NumPy p50 / p95 | Rust p50 / p95 | p50 speed-up |
-|---|---:|---:|---:|
-| Windows | 64.336 / 75.314 ms | 17.999 / 24.666 ms | 3.574x |
-| Linux | 45.153 / 46.146 ms | 22.683 / 23.205 ms | 1.991x |
+| Runner | NumPy p50 / p95 | Rust p50 / p95 | p50 speed-up | p95 reduction |
+|---|---:|---:|---:|---:|
+| Windows | 75.886 / 77.266 ms | 25.375 / 28.147 ms | 2.991x | 63.6% |
+| Linux | 42.882 / 44.124 ms | 21.975 / 22.792 ms | 1.951x | 48.3% |
 
-These are preliminary hosted-runner results, not target-device figures. The workflow has since been extended to 10 warm-ups and 30 measured iterations, and its artifacts now retain the platform wheels and `Cargo.lock`. That extended run is the next confirmation step. Peak memory has not yet been measured, so the Rust component remains an opt-in draft pilot and is not approved as the default or for production.
+Parity passed on both platforms with `rtol=2e-5` and `atol=2e-6`; the reported output peaks matched. The Windows and Linux wheel artifacts were generated. The `Cargo.lock` contents are identical; only line endings differ between platform archives (CRLF on Windows, LF on Linux). The LF lockfile was committed to the Rust sub-crate.
+
+These are synthetic hosted-runner measurements, not user-device or real-file benchmarks. Peak memory has not yet been measured, and audio perceptual quality has not been evaluated. The Rust component remains opt-in and is not approved as the default or for production.
+
+
 
 **Decision:** Continue the isolated pilot only. Do not merge or enable it by default until the extension builds on supported targets, parity tests pass, benchmark results show repeatable improvement and the memory/resource profile is acceptable.
 
