@@ -138,6 +138,7 @@ def lab_status() -> dict[str, object]:
         "phase_range": ["ML0", "ML17"],
         "metadata_registry": True,
         "dataset_raw_content_storage": False,
+        "offline_jsonl_dataset_inspection": True,
         "training_execution_enabled": False,
         "model_downloads_enabled": False,
         "external_model_publication_enabled": False,
