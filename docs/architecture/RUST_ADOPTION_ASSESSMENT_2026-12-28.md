@@ -71,7 +71,7 @@ The final hosted-runner run used 10 warm-ups and 30 measured iterations per back
 
 | Runner | NumPy peak RSS delta | Rust peak RSS delta | Rust reduction |
 |---|---:|---:|---:|
-| Windows | 52.46 MiB | 3.71 MiB | 92.6% |
+| Windows | 50.00 MiB | 3.71 MiB | 92.6% |
 | Linux | 61.21 MiB | 1.75 MiB | 97.1% |
 
 Process CPU p50 was also lower in this run: 62.5 to 15.625 ms on Windows and 36.666 to 20.296 ms on Linux. Parity passed on both platforms with `rtol=2e-5` and `atol=2e-6`; output peaks matched. The suite also passed 24 additional mono/stereo edge cases spanning 8, 16, 44.1 and 48 kHz with silence, impulses and high-peak inputs. Windows and Linux wheel artifacts were generated. The `Cargo.lock` contents are identical; only line endings differ between platform archives (CRLF on Windows, LF on Linux). The LF lockfile is committed to the Rust sub-crate.
