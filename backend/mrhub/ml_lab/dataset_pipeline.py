@@ -3,7 +3,7 @@
 The inspector reads a dataset once, computes a content digest and structural quality
 signals, and emits metadata only. It never uploads, copies, modifies, or persists records.
 """
-from __future__ import annotations
+from __future__ import annotations  # noqa: I001
 
 import argparse
 import hashlib
