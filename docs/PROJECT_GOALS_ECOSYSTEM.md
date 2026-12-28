@@ -141,9 +141,9 @@ Priorities may be reordered by fresh repository evidence, blockers, risk, and de
 
 ## 7. Links to the repositories
 
-- [KHERADVAR](https://gitkheradvar.com/MRSIAVASSHIRBOT/KHERADVAR)
-- [FARASOO](https://gitkheradvar.com/MRSIAVASSHIRBOT/FARASOO)
-- [DANIK](https://gitkheradvar.com/MRSIAVASSHIRBOT/DANIK)
-- [SIA](https://gitkheradvar.com/MRSIAVASSHIRBOT/SIA)
+- [KHERADVAR](https://github.com/MRSIAVASSHIRBOT/KHERADVAR)
+- [FARASOO](https://github.com/MRSIAVASSHIRBOT/FARASOO)
+- [DANIK](https://github.com/MRSIAVASSHIRBOT/DANIK)
+- [SIA](https://github.com/MRSIAVASSHIRBOT/SIA)
 
 This file is the canonical **goal/ownership/integration reference**. Each repository's README, architecture, roadmap, status, security, and release documents remain responsible for local implementation detail and evidence.
