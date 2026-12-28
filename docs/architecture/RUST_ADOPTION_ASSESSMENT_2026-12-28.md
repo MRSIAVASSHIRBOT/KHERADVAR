@@ -60,7 +60,7 @@ A draft implementation is isolated in [DANIK PR #355](https://github.com/MRSIAVA
 - Synthetic-only benchmark and parity tests are included.
 - A PR workflow targets Linux and Windows.
 
-The first CI attempt stopped at Rust formatting checks before native compilation. Formatting has been corrected, and the cache workspace now points to the isolated Rust crate. The newer CI run must complete before the extension can be called build-tested. Performance remains unmeasured.
+The CI investigation has exposed and corrected several pre-compilation/build issues in sequence: (1) the initial run stopped at rustfmt differences; (2) after formatting passed, `maturin develop` failed because the hosted runner had no active virtualenv, so the workflow now builds a wheel with `maturin build` and installs it with pip; (3) the first actual native compile then found a missing `PyArray2` type import, which has been restored. The next Windows/Linux workflow run is queued. No native build or parity test has passed yet, and performance remains unmeasured.
 
 **Decision:** Continue the isolated pilot only. Do not merge or enable it by default until the extension builds on supported targets, parity tests pass, benchmark results show repeatable improvement and the memory/resource profile is acceptable.
 
