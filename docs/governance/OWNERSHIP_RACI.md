@@ -1,6 +1,6 @@
 # Product Ownership & RACI — G5
 
-- **Date:** 2026-11-27
+- **Date:** 2026-12-28
 - **Status:** Initial operating RACI; organization/person-level assignments require owner review.
 - **Authority:** ADR-0051
 - **Scope:** Four active products plus independent security assurance.
