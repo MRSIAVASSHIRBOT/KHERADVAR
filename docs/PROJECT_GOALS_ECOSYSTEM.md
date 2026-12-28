@@ -1,7 +1,7 @@
 # Canonical Project Goals — MR_SIAVASH Ecosystem
 
-**Document role:** Canonical product-intent reference for the four connected MR_SIAVASH projects.  
-**Last reviewed:** 2026-11-27  
+**Document role:** Canonical product-intent reference for the four connected products in the MR_SIAVASH ecosystem.  
+**Last reviewed:** 2026-12-28  
 **Status:** Living goals and architecture direction; goals are not claims of implementation or production readiness. Current portfolio scope is governed by [ADR-0051](architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md); execution governance is tracked in [G0–G12](GOVERNANCE_PRODUCT_STRATEGY_G0_G12.md).
 
 This document records the long-term goals, responsibilities, boundaries, integration direction, priorities, and delivery principles. Repository code, CI, release records, and runtime evidence remain the sources of truth for what is actually implemented. If implementation status conflicts with this document, report the gap instead of changing the goal silently.
@@ -22,7 +22,7 @@ The ecosystem should progressively deliver:
 
 ## 2. Project ownership and goals
 
-### 2.1 KHERADVAR — Central intelligence and orchestration kheradvar
+### 2.1 KHERADVAR — Central intelligence and orchestration platform
 
 **Primary role:** Core platform, owner/private control plane, shared intelligence, and controlled orchestration.
 
@@ -50,7 +50,7 @@ Product goals:
 - Be a Persian-first educational and practical workspace for AI, software engineering, Python/web technologies, networking, Linux, and legitimate defensive cybersecurity.
 - Offer accessible, polished modules, courses, references, tools, project case studies, and useful content.
 - Provide a public assistant/Gateway only for explicitly public knowledge and approved services; make data disclosure consent clear.
-- Integrate public GitKHERADVAR/Telegram and other explicitly exposed services when contracts exist.
+- Integrate public GitHub/Telegram and other explicitly exposed services when contracts exist.
 - Evolve toward a safe administrator experience and operational tools (e.g. dashboard/CRM/support management) without exposing private KHERADVAR data or credentials.
 - Preserve a deliberate visual identity and usability, including Persian RTL, accessibility, responsive behavior, and clear implemented-vs-planned status.
 
