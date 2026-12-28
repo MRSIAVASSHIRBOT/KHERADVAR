@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import ipaddress
+import re
 import time
 from urllib.parse import urlsplit
 from uuid import UUID
@@ -57,6 +58,11 @@ def sign_asset_url(asset_id: str, *, now: int | None = None) -> str:
     if (
         parsed.scheme != "https" or not host or parsed.username or parsed.password
         or parsed.query or parsed.fragment or port not in (None, 443)
+        or parsed.netloc != host or parsed.path not in ("", "/")
+        or not re.fullmatch(
+            r"(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}",
+            host,
+        )
         or host.lower() in {"localhost", "localhost.localdomain"}
         or host.lower().endswith((".local", ".internal", ".test", ".invalid", ".example"))
         or (address is not None and not address.is_global)
