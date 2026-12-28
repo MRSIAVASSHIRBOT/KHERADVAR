@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from mrhub.ml_lab.dataset_pipeline import DatasetInspectionError, inspect_jsonl
+from mrhub.ml_lab.dataset_pipeline import DatasetInspectionError, inspect_jsonl, main
 
 
 def test_inspector_reports_digest_schema_duplicates_and_missing_fields(tmp_path):
@@ -180,3 +180,33 @@ def test_inspector_accepts_bounded_lower_limits(tmp_path):
         max_records=1,
     )
     assert report["record_count"] == 1
+
+
+def test_cli_prints_metadata_only_json_and_returns_success(tmp_path, capsys):
+    source = tmp_path / "private.jsonl"
+    source.write_text('{"prompt":"private prompt","completion":"private answer"}\\n', encoding="utf-8")
+
+    result = main([str(source), "--required-field", "prompt", "--required-field", "completion"])
+
+    captured = capsys.readouterr()
+    report = json.loads(captured.out)
+    assert result == 0
+    assert captured.err == ""
+    assert report["record_count"] == 1
+    assert report["quality_status"] == "passed"
+    assert "private prompt" not in captured.out
+    assert "private answer" not in captured.out
+
+
+def test_cli_returns_domain_error_without_emitting_raw_record_content(tmp_path, capsys):
+    source = tmp_path / "invalid.jsonl"
+    source.write_text('{"secret":"never emit this"}\\n', encoding="utf-8")
+
+    result = main([str(source), "--max-records", "0"])
+
+    captured = capsys.readouterr()
+    error = json.loads(captured.err)
+    assert result == 2
+    assert captured.out == ""
+    assert "inspection limits must be positive" in error["error"]
+    assert "never emit this" not in captured.err
